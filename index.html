@@ -467,10 +467,6 @@
 
                 <!-- Butang Utiliti Pantas -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" id="installAppBtn" onclick="triggerInstallPWA()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Pasang aplikasi pada Android, iOS atau Komputer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
-                        <span>Pasang App</span>
-                    </button>
                     <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 btn-hover-emerald text-xs font-bold text-white flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Import senarai guru dari Excel atau CSV">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0-11l-4 4m4-4l4 4"/></svg>
                         <span>Import Guru (Excel/CSV)</span>
@@ -509,24 +505,6 @@
     </header>
 
     <!-- =========================================================
-         SEPANDUK PEMASANGAN PANTAS PWA (MUNCUL AUTOMATIK BILA SEDIA)
-         ========================================================= -->
-    <div id="pwaTopPromoBar" class="hidden no-print bg-blue-700 text-white border-b border-blue-800">
-        <div class="max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-                <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 text-xs font-extrabold uppercase">PWA Aktif</span>
-                <span>Aplikasi <strong>e-Pantau Pentadbiran</strong> sedia dipasang terus ke skrin utama peranti anda!</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="executeNativeInstallPrompt()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold shadow-sm transition">
-                    Install Sekarang
-                </button>
-                <button type="button" onclick="document.getElementById('pwaTopPromoBar').classList.add('hidden')" class="px-2 py-1 text-blue-200 hover:text-white text-xs font-bold">✕</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================
          KANDUNGAN UTAMA APLIKASI
          ========================================================= -->
     <main class="max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
@@ -542,10 +520,6 @@
                     <p class="text-xs text-slate-500">Pemantauan tatatertib berterusan mengikut 6 kategori rasmi KPM.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" id="dashboardInstallAppBtn" onclick="triggerInstallPWA()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
-                        <span>Install App</span>
-                    </button>
                     <button type="button" onclick="switchTab('pantau')" class="px-4 py-2.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
                         <span>Rekod Salah Laku Baharu</span>
@@ -1067,20 +1041,12 @@
                 <button type="button" onclick="closeBackupModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 font-bold">✕</button>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
-                Aplikasi <strong>e-Pantau Pentadbiran</strong> beroperasi 100% secara luar talian (offline) dan boleh dipasang seperti aplikasi asli pada telefon <strong>Android, iOS (iPhone/iPad), dan Komputer</strong>.
+                Aplikasi <strong>e-Pantau Pentadbiran</strong> beroperasi 100% secara luar talian (offline) dan menyimpan semua data terus di dalam peranti anda dengan selamat.
             </p>
             <div class="space-y-3">
-                <button type="button" onclick="closeBackupModal(); triggerInstallPWA();" class="w-full p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-left flex items-center justify-between hover:bg-amber-100 transition">
-                    <div>
-                        <p class="text-xs font-bold text-amber-900">1. Pasang Aplikasi (Android / iOS / Komputer)</p>
-                        <p class="text-xs text-amber-800">Tambah ikon e-Pantau terus ke skrin utama peranti anda.</p>
-                    </div>
-                    <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-extrabold">Install App</span>
-                </button>
-
                 <button type="button" onclick="downloadOfflineHTMLCopy()" class="w-full p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-left flex items-center justify-between hover:bg-blue-100 transition">
                     <div>
-                        <p class="text-xs font-bold text-blue-900">2. Muat Turun Fail Aplikasi Tunggal (.html)</p>
+                        <p class="text-xs font-bold text-blue-900">1. Muat Turun Fail Aplikasi Tunggal (.html)</p>
                         <p class="text-xs text-blue-700">Simpan fail aplikasi ini ke desktop/pendrive atau kongsi ke WhatsApp/Telegram.</p>
                     </div>
                     <span class="px-3 py-1 rounded-lg bg-blue-700 text-white text-xs font-bold">Muat Turun</span>
@@ -1088,14 +1054,14 @@
 
                 <button type="button" onclick="exportFullJSONBackup()" class="w-full p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-left flex items-center justify-between hover:bg-emerald-100 transition">
                     <div>
-                        <p class="text-xs font-bold text-emerald-900">3. Eksport Fail Sandaran Penuh (.json)</p>
+                        <p class="text-xs font-bold text-emerald-900">2. Eksport Fail Sandaran Penuh (.json)</p>
                         <p class="text-xs text-emerald-700">Simpan semua rekod salah laku, senarai guru &amp; tetapan sekolah.</p>
                     </div>
                     <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">Eksport JSON</span>
                 </button>
 
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <p class="text-xs font-bold text-slate-800">4. Pulihkan Data Dari Fail Sandaran (.json)</p>
+                    <p class="text-xs font-bold text-slate-800">3. Pulihkan Data Dari Fail Sandaran (.json)</p>
                     <input type="file" accept=".json" onchange="importFullJSONBackup(event)" class="form-input text-xs">
                 </div>
             </div>
@@ -1624,52 +1590,12 @@ Cara Pemasangan Pantas:
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const promoBar = document.getElementById('pwaTopPromoBar');
-            if (promoBar) promoBar.classList.remove('hidden');
         });
 
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
-            const promoBar = document.getElementById('pwaTopPromoBar');
-            if (promoBar) promoBar.classList.add('hidden');
-            const installBtn = document.getElementById('installAppBtn');
-            if (installBtn) {
-                installBtn.innerHTML = `<span>App Dipasang ✓</span>`;
-                installBtn.classList.remove('bg-amber-400', 'text-slate-900');
-                installBtn.classList.add('bg-emerald-500', 'text-white');
-            }
-            const dashBtn = document.getElementById('dashboardInstallAppBtn');
-            if (dashBtn) {
-                dashBtn.innerHTML = `<span>App Dipasang ✓</span>`;
-                dashBtn.classList.remove('bg-amber-400', 'text-slate-900');
-                dashBtn.classList.add('bg-emerald-600', 'text-white');
-            }
             showToast("Aplikasi e-Pantau berjaya dipasang pada peranti anda!");
         });
-
-        async function triggerInstallPWA() {
-            if (deferredInstallPrompt) {
-                await executeNativeInstallPrompt();
-                return;
-            }
-            const currentHref = window.location.href;
-            const isAlreadyOnOfficialSite = currentHref.startsWith(OFFICIAL_PWA_URL);
-            if (!isAlreadyOnOfficialSite) {
-                window.open(OFFICIAL_PWA_URL, '_blank', 'noopener');
-                showToast("Membuka pautan rasmi aplikasi e-Pantau...", "info");
-            } else {
-                showToast("Gunakan menu pelayar (⋮ / Share) → 'Install App' atau 'Add to Home Screen'.", "info");
-            }
-        }
-
-        async function executeNativeInstallPrompt() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            const choice = await deferredInstallPrompt.userChoice;
-            if (choice && choice.outcome === 'accepted') {
-                deferredInstallPrompt = null;
-            }
-        }
 
         // =========================================================
         // INISIALISASI & SIMPANAN TEMPATAN (OFFLINE)
