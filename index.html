@@ -1075,7 +1075,7 @@
                         <p class="text-xs font-bold text-amber-900">1. Pasang Aplikasi (Android / iOS / Komputer)</p>
                         <p class="text-xs text-amber-800">Tambah ikon e-Pantau terus ke skrin utama peranti anda.</p>
                     </div>
-                    <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-extrabold">Pasang App</span>
+                    <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-extrabold">Install App</span>
                 </button>
 
                 <button type="button" onclick="downloadOfflineHTMLCopy()" class="w-full p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-left flex items-center justify-between hover:bg-blue-100 transition">
@@ -1101,75 +1101,6 @@
             </div>
             <div class="flex justify-end pt-2">
                 <button type="button" onclick="closeBackupModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         MODAL 5: PANDUAN PEMASANGAN APLIKASI (ANDROID / iOS / PC)
-         ========================================================= -->
-    <div id="installGuideModal" class="hidden fixed inset-0 z-60 modal-backdrop flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                <div>
-                    <h3 class="text-lg font-extrabold text-slate-900">Install Aplikasi e-Pantau Pentadbiran</h3>
-                    <p id="pwaEngineStatusText" class="text-xs text-emerald-700 font-semibold mt-0.5">Sedia dipasang terus pada peranti Android, iOS &amp; Komputer.</p>
-                </div>
-                <button type="button" onclick="closeInstallGuideModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 font-bold">✕</button>
-            </div>
-
-            <!-- Pautan Terus Aplikasi & Butang Install -->
-            <div class="p-4 rounded-xl bg-blue-50/90 border border-blue-200 space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-blue-900">Pautan Rasmi Aplikasi</span>
-                    <span id="pwaHostTypeBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Aktif</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="text" id="pwaCurrentShareUrl" value="https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/" readonly class="form-input text-xs font-mono bg-white font-semibold text-blue-900" style="padding:0.55rem 0.75rem;">
-                    <button type="button" onclick="copyCurrentPWALink()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">
-                        Salin Link
-                    </button>
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                    <button type="button" id="directInstallBanner" onclick="executeNativeInstallPrompt()" class="hidden flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold text-center shadow-sm">
-                        Install Terus Ke Peranti
-                    </button>
-                    <a href="https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/" target="_blank" rel="noopener" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold text-center shadow-sm" style="text-decoration:none;">
-                        Buka Pautan Aplikasi ↗
-                    </a>
-                </div>
-            </div>
-
-            <div class="space-y-3 text-xs text-slate-700">
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <p class="font-extrabold text-slate-900 mb-1">1. Telefon Android (Google Chrome / Edge)</p>
-                    <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Buka pautan aplikasi di atas menggunakan pelayar <strong>Google Chrome</strong>.</li>
-                        <li>Tekan ikon <strong>Menu (⋮)</strong> di penjuru atas kanan pelayar.</li>
-                        <li>Pilih <strong>"Install app"</strong> atau <strong>"Add to Home screen" (Tambah ke Skrin Utama)</strong>.</li>
-                    </ol>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <p class="font-extrabold text-slate-900 mb-1">2. Telefon iPhone / iPad (iOS Safari)</p>
-                    <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Buka pautan aplikasi di atas menggunakan pelayar <strong>Safari</strong>.</li>
-                        <li>Tekan ikon <strong>Kongsi / Share (kotak beranak panah ke atas)</strong> di bahagian bawah.</li>
-                        <li>Tatal ke bawah dan pilih <strong>"Add to Home Screen" (Tambah ke Skrin Utama)</strong>, kemudian tekan <strong>Add</strong>.</li>
-                    </ol>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <p class="font-extrabold text-slate-900 mb-1">3. Komputer Windows / Mac (Chrome / Edge)</p>
-                    <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Klik ikon <strong>Install</strong> di hujung kanan bar alamat pelayar <em>atau</em> klik Menu <strong>(⋮) &rarr; Save and share &rarr; Install page as app</strong>.</li>
-                        <li>Aplikasi akan dipasang terus sebagai ikon desktop tanpa bar pelayar.</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="flex justify-end pt-3 border-t border-slate-200">
-                <button type="button" onclick="closeInstallGuideModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>
             </div>
         </div>
     </div>
@@ -1693,9 +1624,7 @@ Cara Pemasangan Pantas:
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const banner = document.getElementById('directInstallBanner');
             const promoBar = document.getElementById('pwaTopPromoBar');
-            if (banner) banner.classList.remove('hidden');
             if (promoBar) promoBar.classList.remove('hidden');
         });
 
@@ -1703,48 +1632,33 @@ Cara Pemasangan Pantas:
             deferredInstallPrompt = null;
             const promoBar = document.getElementById('pwaTopPromoBar');
             if (promoBar) promoBar.classList.add('hidden');
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) {
+                installBtn.innerHTML = `<span>App Dipasang ✓</span>`;
+                installBtn.classList.remove('bg-amber-400', 'text-slate-900');
+                installBtn.classList.add('bg-emerald-500', 'text-white');
+            }
             const dashBtn = document.getElementById('dashboardInstallAppBtn');
             if (dashBtn) {
                 dashBtn.innerHTML = `<span>App Dipasang ✓</span>`;
                 dashBtn.classList.remove('bg-amber-400', 'text-slate-900');
                 dashBtn.classList.add('bg-emerald-600', 'text-white');
             }
-            closeInstallGuideModal();
             showToast("Aplikasi e-Pantau berjaya dipasang pada peranti anda!");
         });
 
         async function triggerInstallPWA() {
-            populatePWAShareLinkInfo();
             if (deferredInstallPrompt) {
                 await executeNativeInstallPrompt();
-            } else {
-                document.getElementById('installGuideModal').classList.remove('hidden');
+                return;
             }
-        }
-
-        function populatePWAShareLinkInfo() {
-            const urlInput = document.getElementById('pwaCurrentShareUrl');
-            const badge = document.getElementById('pwaHostTypeBadge');
-            if (!urlInput) return;
-
             const currentHref = window.location.href;
-            const isWebHosted = (currentHref.startsWith('http://') || currentHref.startsWith('https://')) &&
-                                !currentHref.startsWith('blob:') && !currentHref.startsWith('about:');
-
-            urlInput.value = isWebHosted ? currentHref : OFFICIAL_PWA_URL;
-            if (badge) badge.textContent = "Pautan Rasmi Aktif";
-        }
-
-        function copyCurrentPWALink() {
-            const urlInput = document.getElementById('pwaCurrentShareUrl');
-            if (!urlInput) return;
-            urlInput.select();
-            urlInput.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast("Pautan aplikasi berjaya disalin!");
-            } catch (e) {
-                showToast("Sila salin pautan dari kotak di atas.", "info");
+            const isAlreadyOnOfficialSite = currentHref.startsWith(OFFICIAL_PWA_URL);
+            if (!isAlreadyOnOfficialSite) {
+                window.open(OFFICIAL_PWA_URL, '_blank', 'noopener');
+                showToast("Membuka pautan rasmi aplikasi e-Pantau...", "info");
+            } else {
+                showToast("Gunakan menu pelayar (⋮ / Share) → 'Install App' atau 'Add to Home Screen'.", "info");
             }
         }
 
@@ -1754,12 +1668,7 @@ Cara Pemasangan Pantas:
             const choice = await deferredInstallPrompt.userChoice;
             if (choice && choice.outcome === 'accepted') {
                 deferredInstallPrompt = null;
-                closeInstallGuideModal();
             }
-        }
-
-        function closeInstallGuideModal() {
-            document.getElementById('installGuideModal').classList.add('hidden');
         }
 
         // =========================================================
