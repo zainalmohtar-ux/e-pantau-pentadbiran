@@ -1330,346 +1330,82 @@
                 }
 
                 // Daftar Service Worker luar talian dengan strategi Cache-First & Fallback
-                window._generatedSwCode = `const CACHE_NAME = 'epantau-pentadbiran-v1';
+                window._generatedSwCode = `const CACHE_NAME = 'epantau-pentadbiran-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
-    self.skipWaiting();
     event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS).catch(() => {}))
+        caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).catch(() => {})
     );
+    self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys().then(keys => Promise.all(
-            keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-        )).then(() => self.clients.claim())
+            keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        ))
     );
+    self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET') return;
     event.respondWith(
-        caches.match(event.request).then(cached => {
-            if (cached) return cached;
-            return fetch(event.request).then(response => {
-                if (response && response.status === 200) {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
-                }
-                return response;
-            }).catch(() => caches.match('./index.html') || caches.match('./'));
-        })
+        caches.match(event.request).then(cached => cached || fetch(event.request).catch(() => caches.match('./index.html')))
     );
 });`;
 
-                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-                    navigator.serviceWorker.register('./sw.js').then(() => {
-                        if (statusEl && !isStandalone) {
-                            statusEl.textContent = "Status PWA: Service Worker & Cache Offline Berdaftar Aktif.";
-                        }
-                    }).catch(() => {
-                        const swBlob = new Blob([window._generatedSwCode], { type: 'application/javascript' });
-                        const swUrl = URL.createObjectURL(swBlob);
-                        navigator.serviceWorker.register(swUrl).then(() => {
-                            if (statusEl && !isStandalone) {
-                                statusEl.textContent = "Status PWA: Enjin Service Worker & Cache Offline Aktif.";
-                            }
-                        }).catch(() => {});
-                    });
-                } else if (statusEl && !isStandalone) {
-                    statusEl.textContent = "Status PWA: Mod Fail Tempatan (Gunakan menu pelayar 'Add to Home Screen').";
+                if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                    const swBlob = new Blob([window._generatedSwCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
                 }
-            } catch (e) {
-                // Abaikan jika dibuka dalam mod fail tempatan terhad
+            } catch (err) {
+                console.warn('PWA init warning:', err);
             }
-        }
-
-        function downloadPWAHostingBundle() {
-            downloadPWAZipArchive();
         }
 
         // =========================================================
-        // PENJANA ARKIB ZIP PWA LENGKAP (100% OFFLINE TANPA PUSTAKA LUAR)
+        // PENYIMPANAN & PEMULIHAN DATA (LOCALSTORAGE 100% OFFLINE)
         // =========================================================
-        function buildSingleZipBlob(files) {
-            const encoder = new TextEncoder();
-            const crcTable = new Uint32Array(256);
-            for (let i = 0; i < 256; i++) {
-                let c = i;
-                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-                crcTable[i] = c >>> 0;
-            }
-            const crc32 = (bytes) => {
-                let crc = 0xFFFFFFFF;
-                for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-                return (crc ^ 0xFFFFFFFF) >>> 0;
-            };
-
-            const chunks = [];
-            const centralDir = [];
-            let offset = 0;
-
-            files.forEach(file => {
-                const nameBytes = encoder.encode(file.name);
-                const dataBytes = file.bytes || encoder.encode(file.content);
-                const crc = crc32(dataBytes);
-                const size = dataBytes.length;
-
-                const localHeader = new Uint8Array(30 + nameBytes.length);
-                const lv = new DataView(localHeader.buffer);
-                lv.setUint32(0, 0x04034b50, true);
-                lv.setUint16(4, 20, true);
-                lv.setUint16(6, 0x0800, true);
-                lv.setUint16(8, 0, true);
-                lv.setUint16(10, 0, true);
-                lv.setUint16(12, 0, true);
-                lv.setUint32(14, crc, true);
-                lv.setUint32(18, size, true);
-                lv.setUint32(22, size, true);
-                lv.setUint16(26, nameBytes.length, true);
-                lv.setUint16(28, 0, true);
-                localHeader.set(nameBytes, 30);
-
-                chunks.push(localHeader, dataBytes);
-
-                const cdHeader = new Uint8Array(46 + nameBytes.length);
-                const cv = new DataView(cdHeader.buffer);
-                cv.setUint32(0, 0x02014b50, true);
-                cv.setUint16(4, 20, true);
-                cv.setUint16(6, 20, true);
-                cv.setUint16(8, 0x0800, true);
-                cv.setUint16(10, 0, true);
-                cv.setUint16(12, 0, true);
-                cv.setUint16(14, 0, true);
-                cv.setUint32(16, crc, true);
-                cv.setUint32(20, size, true);
-                cv.setUint32(24, size, true);
-                cv.setUint16(28, nameBytes.length, true);
-                cv.setUint16(30, 0, true);
-                cv.setUint16(32, 0, true);
-                cv.setUint16(34, 0, true);
-                cv.setUint16(36, 0, true);
-                cv.setUint32(38, 0, true);
-                cv.setUint32(42, offset, true);
-                cdHeader.set(nameBytes, 46);
-                centralDir.push(cdHeader);
-
-                offset += localHeader.length + size;
-            });
-
-            const cdOffset = offset;
-            let cdSize = 0;
-            centralDir.forEach(cd => { chunks.push(cd); cdSize += cd.length; });
-
-            const eocd = new Uint8Array(22);
-            const ev = new DataView(eocd.buffer);
-            ev.setUint32(0, 0x06054b50, true);
-            ev.setUint16(4, 0, true);
-            ev.setUint16(6, 0, true);
-            ev.setUint16(8, files.length, true);
-            ev.setUint16(10, files.length, true);
-            ev.setUint32(12, cdSize, true);
-            ev.setUint32(16, cdOffset, true);
-            ev.setUint16(20, 0, true);
-            chunks.push(eocd);
-
-            return new Blob(chunks, { type: 'application/zip' });
-        }
-
-        function dataUrlToUint8Array(dataUrl) {
-            const base64 = dataUrl.split(',')[1] || '';
-            const bin = atob(base64);
-            const arr = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            return arr;
-        }
-
-        function downloadPWAZipArchive() {
-            setupPWAInstallability();
-            const customLogo = (appState && appState.schoolSettings && appState.schoolSettings.logoDataUrl) ? appState.schoolSettings.logoDataUrl : '';
-            const icon192Url = customLogo || generateAppIconDataUrl(192);
-            const icon512Url = customLogo || generateAppIconDataUrl(512);
-
-            const schoolShort = (appState && appState.schoolSettings && appState.schoolSettings.schoolCode)
-                ? `e-Pantau (${appState.schoolSettings.schoolCode})`
-                : "e-Pantau";
-
-            const cleanManifest = JSON.stringify({
-                name: "e-Pantau Pentadbiran",
-                short_name: schoolShort,
-                description: "Sistem Pemantauan Salah Laku & Disiplin Guru Sepanjang Masa (100% Offline)",
-                start_url: "./index.html",
-                scope: "./",
-                display: "standalone",
-                orientation: "any",
-                background_color: "#f4f6fa",
-                theme_color: "#10234d",
-                icons: [
-                    { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                    { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                ]
-            }, null, 2);
-
-            const cleanSw = `const CACHE_NAME = 'epantau-pentadbiran-v1';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', event => {
-    self.skipWaiting();
-    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS).catch(() => {})));
-});
-
-self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
-    );
-});
-
-self.addEventListener('fetch', event => {
-    if (event.request.method !== 'GET') return;
-    event.respondWith(
-        caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
-            if (res && res.status === 200) {
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then(c => c.put(event.request, copy)).catch(() => {});
-            }
-            return res;
-        }).catch(() => caches.match('./index.html')))
-    );
-});`;
-
-            const docClone = document.documentElement.cloneNode(true);
-            const mLink = docClone.querySelector('#pwaManifestLink');
-            if (mLink) mLink.setAttribute('href', './manifest.json');
-            const aLink = docClone.querySelector('#appleTouchIconLink');
-            if (aLink) aLink.setAttribute('href', './icon-192.png');
-            const fLink = docClone.querySelector('#faviconIconLink');
-            if (fLink) fLink.setAttribute('href', './icon-192.png');
-            const htmlStr = "<!DOCTYPE html>\n" + docClone.outerHTML;
-
-            const readmeTxt = `PAKEJ PWA e-PANTAU PENTADBIRAN
-================================
-Kandungan arkib ZIP ini:
-1. index.html    - Aplikasi utama 100% offline
-2. manifest.json - Konfigurasi pemasangan Android, iOS & Desktop
-3. sw.js         - Service Worker untuk simpanan cache luar talian
-4. icon-192.png  - Ikon aplikasi (192x192)
-5. icon-512.png  - Ikon aplikasi resolusi tinggi (512x512)
-
-Cara Pemasangan Pantas:
-- Muat naik kesemua 5 fail di atas ke dalam folder yang sama di GitHub Pages, Netlify, Vercel atau pelayan web sekolah.
-- Buka pautan tersebut pada Chrome (Android/PC) atau Safari (iOS) dan tekan "Pasang App / Add to Home Screen".
-`;
-
-            const filesToZip = [
-                { name: 'index.html', content: htmlStr },
-                { name: 'manifest.json', content: cleanManifest },
-                { name: 'sw.js', content: cleanSw },
-                { name: 'README.txt', content: readmeTxt }
-            ];
-            if (icon192Url.startsWith('data:image/png')) {
-                filesToZip.push({ name: 'icon-192.png', bytes: dataUrlToUint8Array(icon192Url) });
-            }
-            if (icon512Url.startsWith('data:image/png')) {
-                filesToZip.push({ name: 'icon-512.png', bytes: dataUrlToUint8Array(icon512Url) });
-            }
-
-            const zipBlob = buildSingleZipBlob(filesToZip);
-            const url = URL.createObjectURL(zipBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `e-Pantau_PWA_Lengkap_${appState.schoolSettings.schoolCode || 'Sekolah'}.zip`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast("Pakej lengkap PWA (.zip) berjaya dijana dan dimuat turun!");
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-        });
-
-        window.addEventListener('appinstalled', () => {
-            deferredInstallPrompt = null;
-            showToast("Aplikasi e-Pantau berjaya dipasang pada peranti anda!");
-        });
-
-        // =========================================================
-        // INISIALISASI & SIMPANAN TEMPATAN (OFFLINE)
-        // =========================================================
-        function initApp() {
-            loadState();
-            setupPWAInstallability();
-            const today = new Date().toISOString().split('T')[0];
-            const nowTime = new Date().toTimeString().slice(0, 5);
-            document.getElementById('logDateInput').value = today;
-            document.getElementById('logTimeInput').value = nowTime;
-            document.getElementById('suratDateInput').value = today;
-
-            applySchoolSettingsToUI();
-            populateGuruDropdowns();
-            refreshAllViews();
-        }
-
-        function loadState() {
+        function loadStateFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     appState.schoolSettings = { ...DEFAULT_SCHOOL_SETTINGS, ...(parsed.schoolSettings || {}) };
                     appState.teachers = Array.isArray(parsed.teachers) ? parsed.teachers : [...DEFAULT_TEACHERS];
-                    // Pastikan hanya log salah laku sahaja disimpan/dipaparkan
                     appState.logs = Array.isArray(parsed.logs)
-                        ? parsed.logs.filter(l => !l.type || l.type === 'salah_laku')
+                        ? parsed.logs.filter(item => !item.type || item.type === 'offense')
                         : [];
                 } else {
                     appState.schoolSettings = { ...DEFAULT_SCHOOL_SETTINGS };
-                    appState.teachers = [...DEFAULT_TEACHERS];
+                    appState.teachers = JSON.parse(JSON.stringify(DEFAULT_TEACHERS));
                     appState.logs = [];
-                    saveState();
+                    saveStateToStorage();
                 }
             } catch (e) {
                 appState.schoolSettings = { ...DEFAULT_SCHOOL_SETTINGS };
-                appState.teachers = [...DEFAULT_TEACHERS];
+                appState.teachers = JSON.parse(JSON.stringify(DEFAULT_TEACHERS));
                 appState.logs = [];
             }
         }
 
-        function saveState() {
+        function saveStateToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
-                showToast("Amaran: Ruang simpanan pelayar penuh. Sila eksport sandaran JSON.", "error");
+                showToast('Amaran: Ruang storan pelayar penuh. Sila eksport sandaran JSON.', 'error');
             }
         }
 
         // =========================================================
-        // NAVIGASI TAB & NOTIFIKASI
+        // NOTIFIKASI TOAST & PENGESAHAN TINDAKAN
         // =========================================================
-        function switchTab(tabName) {
-            const tabs = ['dashboard', 'direktori', 'pantau', 'surat', 'tetapan'];
-            tabs.forEach(t => {
-                const viewEl = document.getElementById('view-' + t);
-                const btnEl = document.getElementById('tab-' + t);
-                if (viewEl) viewEl.classList.add('hidden');
-                if (btnEl) btnEl.classList.remove('tab-active');
-            });
-
-            const activeView = document.getElementById('view-' + tabName);
-            const activeBtn = document.getElementById('tab-' + tabName);
-            if (activeView) activeView.classList.remove('hidden');
-            if (activeBtn) activeBtn.classList.add('tab-active');
-
-            if (tabName === 'surat') renderSuratPreview();
-            if (tabName === 'dashboard') renderDashboard();
-            if (tabName === 'direktori') renderTeacherDirectory();
-        }
-
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toastNotification');
+            if (!toast) return;
             toast.textContent = message;
             toast.className = 'fixed bottom-5 right-5 z-60 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold text-white transition';
             if (type === 'error') {
@@ -1686,89 +1422,195 @@ Cara Pemasangan Pantas:
             }, 3400);
         }
 
+        function openConfirmModal(title, message, onProceed) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            pendingConfirmAction = onProceed;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
         // =========================================================
-        // TETAPAN SEKOLAH & LOGO
+        // NAVIGASI TAB UTAMA
         // =========================================================
-        function applySchoolSettingsToUI() {
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'direktori', 'pantau', 'surat', 'tetapan'];
+            tabs.forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const btnEl = document.getElementById(`tab-${t}`);
+                if (viewEl) {
+                    if (t === tabName) {
+                        viewEl.classList.remove('hidden');
+                    } else {
+                        viewEl.classList.add('hidden');
+                    }
+                }
+                if (btnEl) {
+                    if (t === tabName) {
+                        btnEl.classList.add('tab-active');
+                    } else {
+                        btnEl.classList.remove('tab-active');
+                    }
+                }
+            });
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'direktori') renderTeacherDirectory();
+            if (tabName === 'pantau') populateTeacherSelects();
+            if (tabName === 'surat') {
+                populateTeacherSelects();
+                renderSuratPreview();
+            }
+            if (tabName === 'tetapan') populateSchoolSettingsForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================
+        // PENGIRAAN STATISTIK & SKOR TATATERTIB GURU
+        // =========================================================
+        function getSeverityPenalty(severity) {
+            if (severity === 'Berat') return 35;
+            if (severity === 'Sederhana') return 20;
+            return 10;
+        }
+
+        function calculateTeacherStats(teacherId) {
+            const teacherLogs = appState.logs.filter(l => l.teacherId === teacherId);
+            let totalPenalty = 0;
+            let berat = 0;
+            let sederhana = 0;
+            let ringan = 0;
+
+            teacherLogs.forEach(log => {
+                totalPenalty += getSeverityPenalty(log.severity);
+                if (log.severity === 'Berat') berat++;
+                else if (log.severity === 'Sederhana') sederhana++;
+                else ringan++;
+            });
+
+            const score = Math.max(0, 100 - totalPenalty);
+            const needsWarning = berat >= 1 || teacherLogs.length >= 2 || score <= 75;
+
+            return {
+                logs: teacherLogs,
+                count: teacherLogs.length,
+                berat,
+                sederhana,
+                ringan,
+                score,
+                needsWarning
+            };
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // =========================================================
+        // PAPARAN HEADER & TETAPAN SEKOLAH + LOGO
+        // =========================================================
+        function renderSchoolBranding() {
             const s = appState.schoolSettings;
-            document.getElementById('headerSchoolDisplay').textContent = `${s.schoolName} (${s.schoolCode})`;
-            document.getElementById('directoryHeaderTitle').textContent = `Direktori & Rekod Salah Laku Guru (${s.schoolName})`;
-            document.getElementById('tabDirektoriLabel').textContent = `Direktori Guru (${appState.teachers.length})`;
-
-            // Kemaskini Logo pada Header & Tetapan
-            const defaultSvg = `<svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none"><path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-            const headerLogoBox = document.getElementById('headerLogoBox');
-            const settingsLogoPreview = document.getElementById('settingsLogoPreview');
-
-            if (s.logoDataUrl) {
-                headerLogoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="Logo Sekolah" style="width:100%;height:100%;object-fit:contain;">`;
-                settingsLogoPreview.innerHTML = `<img src="${s.logoDataUrl}" alt="Logo Sekolah" style="width:100%;height:100%;object-fit:contain;">`;
-            } else {
-                headerLogoBox.innerHTML = defaultSvg;
-                settingsLogoPreview.innerHTML = defaultSvg;
+            const headerSchool = document.getElementById('headerSchoolDisplay');
+            if (headerSchool) {
+                headerSchool.textContent = `${s.schoolName} (${s.schoolCode})`;
             }
 
-            // Isi borang tetapan
-            document.getElementById('setSchoolName').value = s.schoolName;
-            document.getElementById('setSchoolCode').value = s.schoolCode;
-            document.getElementById('setPpdName').value = s.ppdName;
-            document.getElementById('setSchoolAddress').value = s.schoolAddress;
-            document.getElementById('setSchoolContact').value = s.schoolContact;
-            document.getElementById('setPrincipalName').value = s.principalName;
-            document.getElementById('setPrincipalTitle').value = s.principalTitle;
-            document.getElementById('setRefPrefix').value = s.refPrefix;
-            document.getElementById('setSlogan').value = s.slogan;
+            const dirTitle = document.getElementById('directoryHeaderTitle');
+            if (dirTitle) {
+                dirTitle.textContent = `Direktori & Rekod Salah Laku Guru (${s.schoolName})`;
+            }
 
-            // Kemaskini No Rujukan Surat jika kosong
-            const refInput = document.getElementById('suratRefInput');
-            if (!refInput.value || refInput.dataset.auto === 'true') {
-                const year = new Date().getFullYear();
-                refInput.value = `${s.refPrefix} (${year}/01)`;
-                refInput.dataset.auto = 'true';
+            const tabDirLabel = document.getElementById('tabDirektoriLabel');
+            if (tabDirLabel) {
+                tabDirLabel.textContent = `Direktori Guru (${appState.teachers.length})`;
+            }
+
+            const logoBox = document.getElementById('headerLogoBox');
+            if (logoBox) {
+                if (s.logoDataUrl) {
+                    logoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="Logo Sekolah" style="width:100%;height:100%;object-fit:contain;">`;
+                } else {
+                    logoBox.innerHTML = `<svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`;
+                }
+            }
+        }
+
+        function populateSchoolSettingsForm() {
+            const s = appState.schoolSettings;
+            document.getElementById('setSchoolName').value = s.schoolName || '';
+            document.getElementById('setSchoolCode').value = s.schoolCode || '';
+            document.getElementById('setPpdName').value = s.ppdName || '';
+            document.getElementById('setSchoolAddress').value = s.schoolAddress || '';
+            document.getElementById('setSchoolContact').value = s.schoolContact || '';
+            document.getElementById('setPrincipalName').value = s.principalName || '';
+            document.getElementById('setPrincipalTitle').value = s.principalTitle || '';
+            document.getElementById('setRefPrefix').value = s.refPrefix || '';
+            document.getElementById('setSlogan').value = s.slogan || '';
+
+            const preview = document.getElementById('settingsLogoPreview');
+            if (preview) {
+                if (s.logoDataUrl) {
+                    preview.innerHTML = `<img src="${s.logoDataUrl}" alt="Logo" style="width:100%;height:100%;object-fit:contain;">`;
+                } else {
+                    preview.innerHTML = `<span class="text-xs font-bold text-slate-400 text-center">Tiada Logo</span>`;
+                }
             }
         }
 
         function applySchoolPreset(index) {
-            const p = SCHOOL_PRESETS[index];
-            if (!p) return;
-            document.getElementById('setSchoolName').value = p.schoolName;
-            document.getElementById('setSchoolCode').value = p.schoolCode;
-            document.getElementById('setPpdName').value = p.ppdName;
-            document.getElementById('setSchoolAddress').value = p.schoolAddress;
-            document.getElementById('setSchoolContact').value = p.schoolContact;
-            document.getElementById('setPrincipalName').value = p.principalName;
-            document.getElementById('setPrincipalTitle').value = p.principalTitle;
-            document.getElementById('setRefPrefix').value = p.refPrefix;
-            showToast(`Profil ${p.schoolName} dimuatkan. Klik Simpan Tetapan untuk mengesahkan.`, 'info');
+            const preset = SCHOOL_PRESETS[index];
+            if (!preset) return;
+            document.getElementById('setSchoolName').value = preset.schoolName;
+            document.getElementById('setSchoolCode').value = preset.schoolCode;
+            document.getElementById('setPpdName').value = preset.ppdName;
+            document.getElementById('setSchoolAddress').value = preset.schoolAddress;
+            document.getElementById('setSchoolContact').value = preset.schoolContact;
+            document.getElementById('setPrincipalName').value = preset.principalName;
+            document.getElementById('setPrincipalTitle').value = preset.principalTitle;
+            document.getElementById('setRefPrefix').value = preset.refPrefix;
+            showToast(`Profil ${preset.schoolName} dimuatkan ke borang.`, 'info');
         }
 
         function handleLogoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            if (file.size > 1500000) {
-                showToast("Saiz logo terlalu besar (maksimum 1.5MB).", "error");
+            if (file.size > 1536 * 1024) {
+                showToast('Saiz imej terlalu besar. Sila pilih fail bawah 1.5MB.', 'error');
+                event.target.value = '';
                 return;
             }
             const reader = new FileReader();
             reader.onload = function(e) {
                 appState.schoolSettings.logoDataUrl = e.target.result;
-                saveState();
+                saveStateToStorage();
+                renderSchoolBranding();
+                populateSchoolSettingsForm();
                 setupPWAInstallability();
-                applySchoolSettingsToUI();
-                renderSuratPreview();
-                showToast("Logo sekolah & ikon aplikasi PWA berjaya dikemaskini!");
+                showToast('Logo sekolah berjaya dimuat naik dan disimpan.');
             };
             reader.readAsDataURL(file);
         }
 
         function removeSchoolLogo() {
-            appState.schoolSettings.logoDataUrl = "";
-            document.getElementById('schoolLogoFileInput').value = "";
-            saveState();
+            appState.schoolSettings.logoDataUrl = '';
+            saveStateToStorage();
+            renderSchoolBranding();
+            populateSchoolSettingsForm();
             setupPWAInstallability();
-            applySchoolSettingsToUI();
-            renderSuratPreview();
-            showToast("Logo sekolah telah dibuang.");
+            showToast('Logo sekolah telah dibuang.', 'info');
         }
 
         function saveSchoolSettingsForm(event) {
@@ -1783,207 +1625,158 @@ Cara Pemasangan Pantas:
             appState.schoolSettings.refPrefix = document.getElementById('setRefPrefix').value.trim();
             appState.schoolSettings.slogan = document.getElementById('setSlogan').value.trim();
 
-            const refInput = document.getElementById('suratRefInput');
-            refInput.value = `${appState.schoolSettings.refPrefix} (${new Date().getFullYear()}/01)`;
-
-            saveState();
-            applySchoolSettingsToUI();
-            renderSuratPreview();
-            showToast("Tetapan profil sekolah berjaya disimpan!");
+            saveStateToStorage();
+            renderSchoolBranding();
+            setupPWAInstallability();
+            showToast('Tetapan profil sekolah berjaya disimpan.');
         }
 
         // =========================================================
-        // PENGIRAAN STATISTIK SALAH LAKU GURU
-        // =========================================================
-        function calculateTeacherStats(guruId) {
-            const logs = appState.logs.filter(l => l.guruId === guruId);
-            let score = 100;
-            let ringan = 0;
-            let sederhana = 0;
-            let berat = 0;
-
-            logs.forEach(l => {
-                if (l.severity === 'Ringan') {
-                    score -= 10;
-                    ringan++;
-                } else if (l.severity === 'Sederhana') {
-                    score -= 20;
-                    sederhana++;
-                } else if (l.severity === 'Berat') {
-                    score -= 35;
-                    berat++;
-                }
-            });
-
-            score = Math.max(0, score);
-            const totalOffenses = logs.length;
-            const needsWarning = totalOffenses >= 2 || berat >= 1 || score < 75;
-
-            return { score, totalOffenses, ringan, sederhana, berat, needsWarning, logs };
-        }
-
-        function refreshAllViews() {
-            document.getElementById('tabDirektoriLabel').textContent = `Direktori Guru (${appState.teachers.length})`;
-            renderDashboard();
-            renderTeacherDirectory();
-            renderSuratPreview();
-        }
-
-        function populateGuruDropdowns() {
-            const logSelect = document.getElementById('logGuruSelect');
-            const suratSelect = document.getElementById('suratGuruSelect');
-            const prevLogVal = logSelect.value;
-            const prevSuratVal = suratSelect.value;
-
-            if (appState.teachers.length === 0) {
-                logSelect.innerHTML = `<option value="">-- Tiada guru dalam senarai --</option>`;
-                suratSelect.innerHTML = `<option value="">-- Tiada guru dalam senarai --</option>`;
-                return;
-            }
-
-            const optionsHtml = appState.teachers.map((g, i) => {
-                const stats = calculateTeacherStats(g.id);
-                const badge = stats.totalOffenses > 0 ? ` [${stats.totalOffenses} Kes • Skor ${stats.score}%]` : '';
-                return `<option value="${g.id}">${i + 1}. ${g.nama} (${g.gred})${badge}</option>`;
-            }).join('');
-
-            logSelect.innerHTML = optionsHtml;
-            suratSelect.innerHTML = optionsHtml;
-
-            if (prevLogVal && appState.teachers.some(t => t.id === prevLogVal)) logSelect.value = prevLogVal;
-            if (prevSuratVal && appState.teachers.some(t => t.id === prevSuratVal)) suratSelect.value = prevSuratVal;
-        }
-
-        // =========================================================
-        // PAPAN PEMUKA & CARTA ANALISIS (100% OFFLINE SVG/CSS)
+        // PAPAN PEMUKA & ANALISIS SALAH LAKU
         // =========================================================
         function renderDashboard() {
+            renderSchoolBranding();
             const totalTeachers = appState.teachers.length;
-            let totalScoreSum = 0;
-            let warningCount = 0;
-            let cleanCount = 0;
-            const riskyTeachers = [];
+            const totalOffenses = appState.logs.length;
 
-            appState.teachers.forEach(g => {
-                const st = calculateTeacherStats(g.id);
-                totalScoreSum += st.score;
-                if (st.needsWarning) warningCount++;
-                if (st.totalOffenses === 0) cleanCount++;
-                if (st.totalOffenses > 0) {
-                    riskyTeachers.push({ guru: g, stats: st });
+            let sumScore = 0;
+            let cleanCount = 0;
+            let warningTeachers = [];
+
+            appState.teachers.forEach(t => {
+                const stats = calculateTeacherStats(t.id);
+                sumScore += stats.score;
+                if (stats.count === 0) cleanCount++;
+                if (stats.needsWarning) {
+                    warningTeachers.push({ teacher: t, stats });
                 }
             });
 
-            const avgScore = totalTeachers > 0 ? Math.round(totalScoreSum / totalTeachers) : 100;
-            const totalOffenses = appState.logs.length;
+            const avgScore = totalTeachers > 0 ? Math.round(sumScore / totalTeachers) : 100;
 
             document.getElementById('kpiTotalTeachers').textContent = totalTeachers;
             document.getElementById('kpiAvgScore').textContent = `${avgScore}%`;
             document.getElementById('kpiTotalOffenses').textContent = totalOffenses;
-            document.getElementById('kpiWarningNeeded').textContent = warningCount;
+            document.getElementById('kpiWarningNeeded').textContent = warningTeachers.length;
             document.getElementById('kpiCleanTeachers').textContent = cleanCount;
 
-            // 1. Carta Bar Kategori Salah Laku KPM
+            // Carta 6 Kategori Salah Laku KPM
             const catContainer = document.getElementById('categoryChartContainer');
             const catCounts = KPM_OFFENSE_CATEGORIES.map(cat => ({
-                label: cat,
+                name: cat,
                 count: appState.logs.filter(l => l.category === cat).length
             }));
             const maxCat = Math.max(1, ...catCounts.map(c => c.count));
 
             catContainer.innerHTML = catCounts.map((item, idx) => {
                 const pct = Math.round((item.count / maxCat) * 100);
-                const barColor = item.count === 0 ? '#cbd5e1' : (idx % 2 === 0 ? '#dc2626' : '#ea580c');
+                const barColor = item.count === 0 ? '#cbd5e1' : (idx % 2 === 0 ? '#1d4ed8' : '#dc2626');
                 return `
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">${idx + 1}. ${item.label}</span>
-                            <span class="font-bold ${item.count > 0 ? 'text-red-700' : 'text-slate-400'}">${item.count} kes</span>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-700">${idx + 1}. ${escapeHTML(item.name)}</span>
+                            <span class="font-extrabold text-slate-900">${item.count} Kes</span>
                         </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:${pct}%; height:100%; background:${barColor}; border-radius:999px; transition:width 0.3s ease;"></div>
+                        <div class="w-full bg-slate-100 rounded-full overflow-hidden" style="height:8px;">
+                            <div style="width:${pct}%; height:100%; background:${barColor}; border-radius:9999px; transition:width 0.3s ease;"></div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // 2. Pecahan Tahap Keseriusan
-            const sevContainer = document.getElementById('severityChartContainer');
-            const ringanCount = appState.logs.filter(l => l.severity === 'Ringan').length;
-            const sederhanaCount = appState.logs.filter(l => l.severity === 'Sederhana').length;
+            // Pecahan Tahap Keseriusan
             const beratCount = appState.logs.filter(l => l.severity === 'Berat').length;
-            const totalSev = Math.max(1, totalOffenses);
+            const sederhanaCount = appState.logs.filter(l => l.severity === 'Sederhana').length;
+            const ringanCount = appState.logs.filter(l => l.severity === 'Ringan').length;
+            const maxSev = Math.max(1, beratCount, sederhanaCount, ringanCount);
 
-            const severities = [
-                { name: 'Berat (-35 Mata)', count: beratCount, color: '#dc2626', bg: '#fef2f2', text: '#991b1b' },
-                { name: 'Sederhana (-20 Mata)', count: sederhanaCount, color: '#f59e0b', bg: '#fffbeb', text: '#92400e' },
-                { name: 'Ringan (-10 Mata)', count: ringanCount, color: '#3b82f6', bg: '#eff6ff', text: '#1e40af' }
+            const sevData = [
+                { label: 'Tahap Berat (-35 Mata)', count: beratCount, color: '#dc2626', bg: 'bg-red-50', text: 'text-red-700' },
+                { label: 'Tahap Sederhana (-20 Mata)', count: sederhanaCount, color: '#d97706', bg: 'bg-amber-50', text: 'text-amber-700' },
+                { label: 'Tahap Ringan (-10 Mata)', count: ringanCount, color: '#2563eb', bg: 'bg-blue-50', text: 'text-blue-700' }
             ];
 
-            sevContainer.innerHTML = severities.map(s => {
-                const pct = totalOffenses > 0 ? Math.round((s.count / totalSev) * 100) : 0;
+            document.getElementById('severityChartContainer').innerHTML = sevData.map(s => {
+                const pct = Math.round((s.count / maxSev) * 100);
                 return `
-                    <div class="p-2.5 rounded-xl border border-slate-200" style="background:${s.bg};">
-                        <div class="flex justify-between text-xs font-bold mb-1" style="color:${s.text};">
-                            <span>${s.name}</span>
-                            <span>${s.count} kes (${pct}%)</span>
+                    <div class="p-2.5 rounded-xl ${s.bg} border border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-bold ${s.text}">
+                            <span>${s.label}</span>
+                            <span>${s.count} Kes</span>
                         </div>
-                        <div style="width:100%; height:7px; background:rgba(255,255,255,0.8); border-radius:999px; overflow:hidden;">
-                            <div style="width:${pct}%; height:100%; background:${s.color}; border-radius:999px;"></div>
+                        <div class="w-full bg-white rounded-full overflow-hidden" style="height:6px;">
+                            <div style="width:${pct}%; height:100%; background:${s.color}; border-radius:9999px;"></div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // 3. Senarai Guru Perlu Surat / Tindakan
+            // Senarai Guru Perlu Tindakan Surat
             const riskList = document.getElementById('highRiskList');
-            riskyTeachers.sort((a, b) => a.stats.score - b.stats.score || b.stats.totalOffenses - a.stats.totalOffenses);
-
-            if (riskyTeachers.length === 0) {
-                riskList.innerHTML = `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold text-center">Semua guru berada dalam rekod disiplin bersih (0 salah laku).</div>`;
+            if (warningTeachers.length === 0) {
+                riskList.innerHTML = `
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 text-center">
+                        Tiada guru memerlukan tindakan surat peringatan setakat ini.
+                    </div>
+                `;
             } else {
-                riskList.innerHTML = riskyTeachers.slice(0, 5).map(item => `
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50/70 border border-red-200">
-                        <div class="min-w-0 pr-2">
-                            <p class="text-xs font-bold text-slate-800 truncate">${item.guru.nama}</p>
-                            <p class="text-xs text-red-700 font-semibold">${item.stats.totalOffenses} Kes • Skor: ${item.stats.score}%</p>
+                warningTeachers.sort((a, b) => a.stats.score - b.stats.score);
+                riskList.innerHTML = warningTeachers.slice(0, 5).map(({ teacher, stats }) => `
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900">${escapeHTML(teacher.nama)}</p>
+                            <p class="text-xs text-red-700 font-semibold">${stats.count} Kes • Baki Skor: ${stats.score}%</p>
                         </div>
-                        <button type="button" onclick="openSuratForTeacher('${item.guru.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0 hover:bg-blue-700 transition">
+                        <button type="button" onclick="openSuratForTeacher('${teacher.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 shrink-0">
                             Jana Surat
                         </button>
                     </div>
                 `).join('');
             }
 
-            // 4. Jadual Log Salah Laku Terkini
-            const tbody = document.getElementById('recentLogsTableBody');
-            document.getElementById('recentLogCountBadge').textContent = `${totalOffenses} Rekod`;
+            // Jadual Log Terkini
+            const sortedLogs = [...appState.logs].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+            document.getElementById('recentLogCountBadge').textContent = `${sortedLogs.length} Rekod`;
 
-            if (totalOffenses === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500 text-xs sm:text-sm">Tiada rekod salah laku direkodkan setakat ini. Klik <strong>"+ Rekod Salah Laku Baharu"</strong> untuk menambah catatan.</td></tr>`;
+            const tbody = document.getElementById('recentLogsTableBody');
+            if (sortedLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-xs text-slate-400 font-semibold">
+                            Belum ada rekod salah laku direkodkan. Klik "Rekod Salah Laku Baharu" untuk mula memantau.
+                        </td>
+                    </tr>
+                `;
             } else {
-                const sortedLogs = [...appState.logs].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-                tbody.innerHTML = sortedLogs.map(log => {
-                    const guru = appState.teachers.find(t => t.id === log.guruId);
-                    const guruName = guru ? guru.nama : 'Guru Dipadam';
-                    let sevBadge = 'bg-blue-100 text-blue-800';
-                    let deduct = '-10';
-                    if (log.severity === 'Sederhana') { sevBadge = 'bg-amber-100 text-amber-800'; deduct = '-20'; }
-                    if (log.severity === 'Berat') { sevBadge = 'bg-red-100 text-red-800'; deduct = '-35'; }
+                tbody.innerHTML = sortedLogs.slice(0, 15).map(log => {
+                    const teacher = appState.teachers.find(t => t.id === log.teacherId);
+                    const teacherName = teacher ? teacher.nama : (log.teacherNameSnapshot || 'Guru Dipadam');
+                    const penalty = getSeverityPenalty(log.severity);
+                    let badgeClass = 'bg-blue-100 text-blue-800';
+                    if (log.severity === 'Berat') badgeClass = 'bg-red-100 text-red-800';
+                    else if (log.severity === 'Sederhana') badgeClass = 'bg-amber-100 text-amber-800';
 
                     return `
                         <tr>
-                            <td class="whitespace-nowrap font-mono text-xs text-slate-600">${formatDateMalay(log.date)}<br><span class="text-slate-400">${log.time}</span></td>
-                            <td class="font-bold text-slate-800">${guruName}</td>
-                            <td class="text-xs font-semibold text-slate-700">${log.category}</td>
-                            <td class="whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${sevBadge}">${log.severity} (${deduct})</span></td>
+                            <td class="whitespace-nowrap">
+                                <div class="font-bold text-slate-800 text-xs">${escapeHTML(log.date)}</div>
+                                <div class="text-xs text-slate-400">${escapeHTML(log.time)}</div>
+                            </td>
+                            <td class="font-bold text-slate-900">${escapeHTML(teacherName)}</td>
+                            <td class="text-xs font-semibold text-slate-700">${escapeHTML(log.category)}</td>
+                            <td>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeClass}">
+                                    ${escapeHTML(log.severity)} (-${penalty})
+                                </span>
+                            </td>
                             <td class="text-xs text-slate-600">
-                                <p>${log.description}</p>
-                                ${log.actionTaken ? `<p class="text-blue-700 font-semibold mt-1">Tindakan: ${log.actionTaken}</p>` : ''}
+                                <div>${escapeHTML(log.description)}</div>
+                                ${log.actionTaken ? `<div class="text-blue-700 font-semibold mt-0.5">Tindakan: ${escapeHTML(log.actionTaken)}</div>` : ''}
                             </td>
                             <td class="text-right whitespace-nowrap">
-                                <button type="button" onclick="openSuratForTeacher('${log.guruId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                                <button type="button" onclick="confirmDeleteLog('${log.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold" title="Padam log">✕</button>
+                                <button type="button" onclick="deleteMonitoringLog('${log.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-xs font-bold transition">
+                                    Padam
+                                </button>
                             </td>
                         </tr>
                     `;
@@ -1992,289 +1785,94 @@ Cara Pemasangan Pantas:
         }
 
         // =========================================================
-        // DIREKTORI GURU
+        // DIREKTORI GURU & PENGURUSAN PROFIL
         // =========================================================
         function renderTeacherDirectory() {
-            const tbody = document.getElementById('teacherDirectoryBody');
-            const query = (document.getElementById('searchTeacherInput').value || '').toLowerCase().trim();
-            const statusFilter = document.getElementById('filterStatusSelect').value;
+            renderSchoolBranding();
+            const query = (document.getElementById('searchTeacherInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('filterStatusSelect')?.value || 'all';
 
-            const filtered = appState.teachers.filter(g => {
-                const matchText = g.nama.toLowerCase().includes(query) ||
-                                  g.ic.toLowerCase().includes(query) ||
-                                  g.jawatan.toLowerCase().includes(query);
+            const filtered = appState.teachers.filter(t => {
+                const matchText = !query ||
+                    t.nama.toLowerCase().includes(query) ||
+                    (t.ic && t.ic.toLowerCase().includes(query)) ||
+                    (t.jawatan && t.jawatan.toLowerCase().includes(query));
                 if (!matchText) return false;
 
-                const st = calculateTeacherStats(g.id);
-                if (statusFilter === 'clean') return st.totalOffenses === 0;
-                if (statusFilter === 'attention') return st.totalOffenses === 1;
-                if (statusFilter === 'warning') return st.needsWarning;
+                const stats = calculateTeacherStats(t.id);
+                if (statusFilter === 'clean') return stats.count === 0;
+                if (statusFilter === 'attention') return stats.count === 1 && !stats.needsWarning;
+                if (statusFilter === 'warning') return stats.needsWarning;
                 return true;
             });
 
+            const tbody = document.getElementById('teacherDirectoryBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500 text-sm">Tiada senarai guru ditemui. Sila klik <strong>"Tambah Guru"</strong> atau <strong>"Import Data Guru (CSV/Excel)"</strong>.</td></tr>`;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-xs text-slate-400 font-semibold">
+                            Tiada rekod guru ditemui. Sila tambah guru baharu atau import data dari Excel/CSV.
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
-            tbody.innerHTML = filtered.map((g, idx) => {
-                const st = calculateTeacherStats(g.id);
+            tbody.innerHTML = filtered.map((t, index) => {
+                const stats = calculateTeacherStats(t.id);
                 let scoreBadge = 'bg-emerald-100 text-emerald-800';
-                if (st.score < 75) scoreBadge = 'bg-red-100 text-red-800';
-                else if (st.score < 100) scoreBadge = 'bg-amber-100 text-amber-800';
-
-                const pecahanText = st.totalOffenses > 0 ? `${st.berat}B / ${st.sederhana}S / ${st.ringan}R` : '-';
+                if (stats.score <= 65) scoreBadge = 'bg-red-100 text-red-800';
+                else if (stats.score < 100) scoreBadge = 'bg-amber-100 text-amber-800';
 
                 return `
                     <tr>
-                        <td class="font-bold text-slate-500">${idx + 1}</td>
+                        <td class="font-bold text-slate-500">${index + 1}</td>
                         <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">${g.nama}</p>
-                                    <p class="text-xs text-slate-500">Gred ${g.gred} • K/P: ${g.ic}</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('${g.id}')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-900">${escapeHTML(t.nama)}</span>
+                                <button type="button" onclick="openEditTeacherModal('${t.id}')" class="text-xs text-blue-600 font-bold hover:underline">Edit</button>
                             </div>
+                            <div class="text-xs text-slate-500">Gred ${escapeHTML(t.gred)} • K/P: ${escapeHTML(t.ic || '-')}</div>
                         </td>
-                        <td class="text-xs text-slate-700 font-medium">${g.jawatan}</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold ${scoreBadge}">${st.score}%</span></td>
-                        <td class="text-center font-bold ${st.totalOffenses > 0 ? 'text-red-600' : 'text-slate-500'}">${st.totalOffenses} Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">${pecahanText}</td>
+                        <td class="text-xs text-slate-700 font-medium">${escapeHTML(t.jawatan || '-')}</td>
+                        <td class="text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${scoreBadge}">${stats.score}%</span>
+                        </td>
+                        <td class="text-center font-bold text-slate-800">${stats.count} Kes</td>
+                        <td class="text-center text-xs font-mono text-slate-600">
+                            ${stats.count > 0 ? `<span class="text-red-600 font-bold">${stats.berat}B</span> / <span class="text-amber-600 font-bold">${stats.sederhana}S</span> / <span class="text-blue-600 font-bold">${stats.ringan}R</span>` : '-'}
+                        </td>
                         <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('${g.id}')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="openLogForTeacher('${t.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">+ Salah Laku</button>
+                                <button type="button" onclick="openSuratForTeacher('${t.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">Surat</button>
+                                <button type="button" onclick="deleteSingleTeacher('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru ini">✕</button>
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        function openLogForTeacher(guruId) {
-            switchTab('pantau');
-            document.getElementById('logGuruSelect').value = guruId;
-        }
-
-        function openSuratForTeacher(guruId) {
-            switchTab('surat');
-            document.getElementById('suratGuruSelect').value = guruId;
-            renderSuratPreview();
-        }
-
-        // =========================================================
-        // PENGHANTARAN BORANG LOG SALAH LAKU
-        // =========================================================
-        function submitMonitoringLog(event) {
-            event.preventDefault();
-            const guruId = document.getElementById('logGuruSelect').value;
-            if (!guruId) {
-                showToast("Sila pilih guru terlebih dahulu.", "error");
-                return;
-            }
-
-            const newLog = {
-                id: 'LOG_' + Date.now(),
-                type: 'salah_laku',
-                guruId: guruId,
-                category: document.getElementById('logCategorySelect').value,
-                date: document.getElementById('logDateInput').value,
-                time: document.getElementById('logTimeInput').value,
-                severity: document.getElementById('logSeveritySelect').value,
-                description: document.getElementById('logDescriptionInput').value.trim(),
-                actionTaken: document.getElementById('logActionTakenInput').value.trim()
-            };
-
-            appState.logs.push(newLog);
-            saveState();
-            populateGuruDropdowns();
-            refreshAllViews();
-
-            document.getElementById('logDescriptionInput').value = '';
-            document.getElementById('logActionTakenInput').value = '';
-            showToast("Rekod salah laku guru berjaya disimpan!");
-            switchTab('dashboard');
-        }
-
-        // =========================================================
-        // PENJANA SURAT PERINGATAN RASMI (A4)
-        // =========================================================
-        function renderSuratPreview() {
-            const container = document.getElementById('suratPaperContent');
-            const s = appState.schoolSettings;
-            const guruId = document.getElementById('suratGuruSelect').value;
-            const guru = appState.teachers.find(t => t.id === guruId);
-
-            if (!guru) {
-                container.innerHTML = `<p style="text-align:center; padding:40px; color:#64748b;">Tiada guru dipilih atau senarai guru kosong. Sila tambah/import senarai guru terlebih dahulu.</p>`;
-                return;
-            }
-
-            const stats = calculateTeacherStats(guru.id);
-            const jenisSurat = document.getElementById('suratTypeSelect').value;
-            const noRujukan = document.getElementById('suratRefInput').value || `${s.refPrefix} (${new Date().getFullYear()}/01)`;
-            const tarikhSurat = formatDateMalay(document.getElementById('suratDateInput').value || new Date().toISOString().split('T')[0]);
-
-            const logoHtml = s.logoDataUrl
-                ? `<img src="${s.logoDataUrl}" alt="Logo" style="width:68px; height:68px; object-fit:contain;">`
-                : `<div style="width:64px; height:64px; border:2px solid #000; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:9pt; text-align:center;">LENCANA<br>SEKOLAH</div>`;
-
-            let jadualKesHtml = '';
-            if (stats.logs.length > 0) {
-                const rows = stats.logs.map((l, idx) => `
-                    <tr>
-                        <td style="text-align:center;">${idx + 1}</td>
-                        <td>${formatDateMalay(l.date)} (${l.time})</td>
-                        <td>${l.category}</td>
-                        <td style="text-align:center;">${l.severity}</td>
-                        <td>${l.description}</td>
-                    </tr>
-                `).join('');
-                jadualKesHtml = `
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:35px; text-align:center;">Bil</th>
-                                <th style="width:125px;">Tarikh &amp; Masa</th>
-                                <th>Kategori Salah Laku</th>
-                                <th style="width:80px; text-align:center;">Tahap</th>
-                                <th>Keterangan Kejadian</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                `;
-            } else {
-                jadualKesHtml = `
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:35px; text-align:center;">Bil</th>
-                                <th style="width:125px;">Tarikh &amp; Masa</th>
-                                <th>Kategori Salah Laku</th>
-                                <th style="width:80px; text-align:center;">Tahap</th>
-                                <th>Keterangan Kejadian</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td style="text-align:center;">1</td>
-                                <td>${tarikhSurat}</td>
-                                <td>Pemantauan Pentadbiran &amp; Pematuhan Tugas Rasmi</td>
-                                <td style="text-align:center;">Peringatan</td>
-                                <td>Peringatan pematuhan masa bertugas, penghantaran RPH dan pelaksanaan PdPc mengikut jadual waktu rasmi sekolah.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                `;
-            }
-
-            const perengganTindakan = jenisSurat === 'SURAT TUNJUK SEBAB'
-                ? `<p style="text-align:justify; margin-bottom:10px;">3. Sehubungan dengan itu, tuan/puan dikehendaki mengemukakan <strong>surat tunjuk sebab secara bertulis</strong> kepada pihak pentadbiran sekolah dalam tempoh <strong>tujuh (7) hari bekerja</strong> dari tarikh surat ini diterima mengenai mengapa tindakan tatatertib tidak wajar diambil terhadap tuan/puan di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993.</p>`
-                : `<p style="text-align:justify; margin-bottom:10px;">3. Pihak pentadbiran sekolah memandang serius perkara ini kerana ia boleh menjejaskan kelancaran pengurusan sekolah serta keberkesanan pembelajaran murid. Tuan/puan dinasihatkan supaya mengambil langkah penambahbaikan segera dan memastikan perkara seumpama ini tidak berulang pada masa hadapan.</p>`;
-
-            container.innerHTML = `
-                <!-- Kepala Surat Rasmi -->
-                <div style="display:flex; align-items:center; gap:16px; border-bottom:2.5px solid #000; padding-bottom:10px; margin-bottom:14px;">
-                    <div style="flex-shrink:0;">${logoHtml}</div>
-                    <div style="flex:1;">
-                        <div style="font-size:13pt; font-weight:bold; letter-spacing:0.3px;">${s.schoolName}</div>
-                        <div style="font-size:9.5pt; font-weight:bold;">${s.ppdName}</div>
-                        <div style="font-size:9.5pt;">${s.schoolAddress}</div>
-                        <div style="font-size:9pt;">${s.schoolContact}</div>
-                    </div>
-                </div>
-
-                <!-- Rujukan & Tarikh -->
-                <div style="display:flex; justify-content:flex-end; margin-bottom:14px; font-size:10.5pt;">
-                    <table style="width:auto; border:none !important; margin:0 !important;">
-                        <tr>
-                            <td style="border:none !important; padding:1px 6px !important;">Ruj. Kami</td>
-                            <td style="border:none !important; padding:1px 4px !important;">:</td>
-                            <td style="border:none !important; padding:1px 0 !important; font-weight:bold;">${noRujukan}</td>
-                        </tr>
-                        <tr>
-                            <td style="border:none !important; padding:1px 6px !important;">Tarikh</td>
-                            <td style="border:none !important; padding:1px 4px !important;">:</td>
-                            <td style="border:none !important; padding:1px 0 !important;">${tarikhSurat}</td>
-                        </tr>
-                    </table>
-                </div>
-
-                <!-- Penerima -->
-                <div style="margin-bottom:14px;">
-                    <div><strong>${guru.nama}</strong></div>
-                    <div>No. Kad Pengenalan: ${guru.ic}</div>
-                    <div>Gred ${guru.gred} (${guru.jawatan})</div>
-                    <div>${s.schoolName}</div>
-                </div>
-
-                <p style="margin-bottom:10px;">Tuan/Puan,</p>
-
-                <!-- Tajuk Surat -->
-                <div style="font-weight:bold; text-transform:uppercase; margin-bottom:12px; text-decoration:underline;">
-                    ${jenisSurat}: PEMATUHAN TATATERTIB DAN PELAKSANAAN TUGAS RASMI GURU
-                </div>
-
-                <p style="text-align:justify; margin-bottom:10px;">
-                    Dengan segala hormatnya perkara di atas adalah dirujuk.
-                </p>
-
-                <p style="text-align:justify; margin-bottom:10px;">
-                    2. Berdasarkan rekod pemantauan pentadbiran <strong>${s.schoolName}</strong>, pihak sekolah mendapati bahawa tuan/puan telah melakukan ketidakpatuhan tugas rasmi / salah laku sebagaimana butiran berikut:
-                </p>
-
-                ${jadualKesHtml}
-
-                ${perengganTindakan}
-
-                <p style="text-align:justify; margin-bottom:14px;">
-                    4. Kerjasama dan perhatian segera tuan/puan dalam mematuhi peraturan perkhidmatan awam amat dihargai demi kecemerlangan sekolah.
-                </p>
-
-                <p style="margin-bottom:10px;">Sekian, terima kasih.</p>
-
-                <div style="font-weight:bold; margin-bottom:4px;">“MALAYSIA MADANI”</div>
-                <div style="font-weight:bold; margin-bottom:28px;">${s.slogan}</div>
-
-                <p style="margin-bottom:36px;">Saya yang menjalankan amanah,</p>
-
-                <div>
-                    <div>........................................................................</div>
-                    <div style="font-weight:bold;">(${s.principalName})</div>
-                    <div>${s.principalTitle}</div>
-                    <div>${s.schoolName}</div>
-                </div>
-
-                <div style="margin-top:20px; font-size:9.5pt;">
-                    <div>s.k.: 1. Fail Peribadi Sekolah (${guru.nama})</div>
-                    <div style="padding-left:24px;">2. Fail Tatatertib &amp; Pemantauan Pentadbiran</div>
-                </div>
-            `;
-        }
-
-        // =========================================================
-        // TAMBAH, EDIT & PADAM GURU (TERMASUK PADAM SEMUA GURU)
-        // =========================================================
         function openAddTeacherModal() {
-            document.getElementById('teacherModalTitle').textContent = "Tambah Guru Baharu";
-            document.getElementById('editTeacherId').value = "";
-            document.getElementById('teacherNameInput').value = "";
-            document.getElementById('teacherIcInput').value = "";
-            document.getElementById('teacherGradeInput').value = "DG44";
-            document.getElementById('teacherRoleInput').value = "";
+            document.getElementById('teacherModalTitle').textContent = 'Tambah Guru Baharu';
+            document.getElementById('editTeacherId').value = '';
+            document.getElementById('teacherNameInput').value = '';
+            document.getElementById('teacherIcInput').value = '';
+            document.getElementById('teacherGradeInput').value = 'DG44';
+            document.getElementById('teacherRoleInput').value = '';
             document.getElementById('teacherModal').classList.remove('hidden');
         }
 
-        function openEditTeacherModal(guruId) {
-            const guru = appState.teachers.find(t => t.id === guruId);
-            if (!guru) return;
-            document.getElementById('teacherModalTitle').textContent = "Kemaskini Maklumat Guru";
-            document.getElementById('editTeacherId').value = guru.id;
-            document.getElementById('teacherNameInput').value = guru.nama;
-            document.getElementById('teacherIcInput').value = guru.ic;
-            document.getElementById('teacherGradeInput').value = guru.gred;
-            document.getElementById('teacherRoleInput').value = guru.jawatan;
+        function openEditTeacherModal(teacherId) {
+            const teacher = appState.teachers.find(t => t.id === teacherId);
+            if (!teacher) return;
+            document.getElementById('teacherModalTitle').textContent = 'Kemaskini Profil Guru';
+            document.getElementById('editTeacherId').value = teacher.id;
+            document.getElementById('teacherNameInput').value = teacher.nama;
+            document.getElementById('teacherIcInput').value = teacher.ic || '';
+            document.getElementById('teacherGradeInput').value = teacher.gred || 'DG44';
+            document.getElementById('teacherRoleInput').value = teacher.jawatan || '';
             document.getElementById('teacherModal').classList.remove('hidden');
         }
 
@@ -2284,73 +1882,302 @@ Cara Pemasangan Pantas:
 
         function saveTeacherForm(event) {
             event.preventDefault();
-            const id = document.getElementById('editTeacherId').value;
+            const editId = document.getElementById('editTeacherId').value;
             const nama = document.getElementById('teacherNameInput').value.trim();
             const ic = document.getElementById('teacherIcInput').value.trim();
             const gred = document.getElementById('teacherGradeInput').value;
             const jawatan = document.getElementById('teacherRoleInput').value.trim();
 
-            if (id) {
-                const idx = appState.teachers.findIndex(t => t.id === id);
+            if (editId) {
+                const idx = appState.teachers.findIndex(t => t.id === editId);
                 if (idx !== -1) {
                     appState.teachers[idx] = { ...appState.teachers[idx], nama, ic, gred, jawatan };
-                    showToast("Maklumat guru berjaya dikemaskini!");
+                    showToast('Maklumat guru berjaya dikemaskini.');
                 }
             } else {
-                appState.teachers.push({
-                    id: 'G_' + Date.now(),
-                    nama, ic, gred, jawatan
-                });
-                showToast("Guru baharu berjaya ditambah ke direktori!");
+                const newId = 'G' + Date.now().toString().slice(-6);
+                appState.teachers.push({ id: newId, nama, ic, gred, jawatan });
+                showToast('Guru baharu berjaya ditambah ke direktori.');
             }
 
-            saveState();
-            populateGuruDropdowns();
-            refreshAllViews();
+            saveStateToStorage();
             closeTeacherModal();
+            renderTeacherDirectory();
+            renderDashboard();
         }
 
-        function confirmDeleteTeacher(guruId) {
-            const guru = appState.teachers.find(t => t.id === guruId);
-            if (!guru) return;
+        function deleteSingleTeacher(teacherId) {
+            const teacher = appState.teachers.find(t => t.id === teacherId);
+            if (!teacher) return;
             openConfirmModal(
-                "Padam Rekod Guru?",
-                `Adakah anda pasti mahu memadam ${guru.nama} daripada senarai direktori sekolah?`,
+                'Padam Rekod Guru',
+                `Adakah anda pasti mahu memadam ${teacher.nama} daripada senarai direktori sekolah?`,
                 () => {
-                    appState.teachers = appState.teachers.filter(t => t.id !== guruId);
-                    saveState();
-                    populateGuruDropdowns();
-                    refreshAllViews();
-                    showToast("Rekod guru telah dipadamkan.");
+                    appState.teachers = appState.teachers.filter(t => t.id !== teacherId);
+                    saveStateToStorage();
+                    renderTeacherDirectory();
+                    renderDashboard();
+                    showToast('Rekod guru telah dipadam.', 'info');
                 }
             );
         }
 
         function confirmDeleteAllTeachers() {
-            if (appState.teachers.length === 0) {
-                showToast("Senarai guru sudah kosong.", "error");
-                return;
-            }
             openConfirmModal(
-                "Padam Semua Senarai Guru?",
-                `Adakah anda pasti mahu memadam kesemua ${appState.teachers.length} orang guru serta rekod salah laku berkaitan? Tindakan ini akan mengosongkan senarai supaya anda boleh mengimport data guru baharu.`,
+                'Padam Semua Senarai Guru',
+                'Tindakan ini akan mengosongkan keseluruhan senarai guru sedia ada supaya anda boleh mengimport senarai guru baharu. Teruskan?',
                 () => {
                     appState.teachers = [];
-                    appState.logs = [];
-                    saveState();
-                    populateGuruDropdowns();
-                    refreshAllViews();
-                    showToast("Semua senarai guru berjaya dipadamkan.");
+                    saveStateToStorage();
+                    renderTeacherDirectory();
+                    renderDashboard();
+                    showToast('Semua senarai guru telah dipadam.', 'info');
                 }
             );
         }
 
         // =========================================================
-        // IMPORT & EKSPORT EXCEL / CSV
+        // BORANG LOG SALAH LAKU
+        // =========================================================
+        function populateTeacherSelects(selectedId = null) {
+            const logSelect = document.getElementById('logGuruSelect');
+            const suratSelect = document.getElementById('suratGuruSelect');
+
+            const optionsHtml = appState.teachers.length > 0
+                ? appState.teachers.map(t => `<option value="${t.id}">${escapeHTML(t.nama)} (${escapeHTML(t.gred)})</option>`).join('')
+                : `<option value="">-- Tiada Guru Dalam Direktori --</option>`;
+
+            if (logSelect) {
+                const prev = selectedId || logSelect.value;
+                logSelect.innerHTML = optionsHtml;
+                if (prev && appState.teachers.some(t => t.id === prev)) logSelect.value = prev;
+            }
+            if (suratSelect) {
+                const prevSurat = selectedId || suratSelect.value;
+                suratSelect.innerHTML = optionsHtml;
+                if (prevSurat && appState.teachers.some(t => t.id === prevSurat)) suratSelect.value = prevSurat;
+            }
+        }
+
+        function openLogForTeacher(teacherId) {
+            switchTab('pantau');
+            populateTeacherSelects(teacherId);
+        }
+
+        function submitMonitoringLog(event) {
+            event.preventDefault();
+            const teacherId = document.getElementById('logGuruSelect').value;
+            const teacher = appState.teachers.find(t => t.id === teacherId);
+            if (!teacher) {
+                showToast('Sila pilih guru yang sah terlebih dahulu.', 'error');
+                return;
+            }
+
+            const newLog = {
+                id: 'LOG' + Date.now(),
+                type: 'offense',
+                teacherId: teacher.id,
+                teacherNameSnapshot: teacher.nama,
+                category: document.getElementById('logCategorySelect').value,
+                severity: document.getElementById('logSeveritySelect').value,
+                date: document.getElementById('logDateInput').value,
+                time: document.getElementById('logTimeInput').value,
+                description: document.getElementById('logDescriptionInput').value.trim(),
+                actionTaken: document.getElementById('logActionTakenInput').value.trim()
+            };
+
+            appState.logs.unshift(newLog);
+            saveStateToStorage();
+
+            document.getElementById('logDescriptionInput').value = '';
+            document.getElementById('logActionTakenInput').value = '';
+
+            showToast(`Rekod salah laku bagi ${teacher.nama} berjaya disimpan.`);
+            switchTab('dashboard');
+        }
+
+        function deleteMonitoringLog(logId) {
+            openConfirmModal(
+                'Padam Rekod Salah Laku',
+                'Adakah anda pasti mahu memadam rekod salah laku ini? Baki skor guru akan dikira semula secara automatik.',
+                () => {
+                    appState.logs = appState.logs.filter(l => l.id !== logId);
+                    saveStateToStorage();
+                    renderDashboard();
+                    renderTeacherDirectory();
+                    showToast('Rekod salah laku telah dipadam.', 'info');
+                }
+            );
+        }
+
+        // =========================================================
+        // PENJANA SURAT PERINGATAN RASMI A4
+        // =========================================================
+        function openSuratForTeacher(teacherId) {
+            switchTab('surat');
+            populateTeacherSelects(teacherId);
+            const stats = calculateTeacherStats(teacherId);
+            const typeSelect = document.getElementById('suratTypeSelect');
+            if (stats.berat >= 1 || stats.count >= 3) {
+                typeSelect.value = 'SURAT TUNJUK SEBAB';
+            } else if (stats.count === 2) {
+                typeSelect.value = 'SURAT PERINGATAN KEDUA';
+            } else {
+                typeSelect.value = 'SURAT PERINGATAN PERTAMA';
+            }
+            renderSuratPreview();
+        }
+
+        function formatMalayDate(isoDate) {
+            if (!isoDate) return '';
+            const months = [
+                'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+                'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+            ];
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        function renderSuratPreview() {
+            const s = appState.schoolSettings;
+            const teacherId = document.getElementById('suratGuruSelect').value;
+            const teacher = appState.teachers.find(t => t.id === teacherId) || {
+                nama: 'NAMA GURU',
+                ic: '000000-00-0000',
+                gred: 'DG44',
+                jawatan: 'Pegawai Perkhidmatan Pendidikan'
+            };
+
+            const suratType = document.getElementById('suratTypeSelect').value;
+            const refInput = document.getElementById('suratRefInput');
+            if (refInput && (!refInput.value || refInput.dataset.auto !== 'false')) {
+                const year = new Date().getFullYear();
+                refInput.value = `${s.refPrefix}/(${teacher.id || '01'})/${year}`;
+            }
+
+            const dateVal = document.getElementById('suratDateInput').value;
+            const malayDate = formatMalayDate(dateVal);
+            const stats = calculateTeacherStats(teacher.id);
+
+            const logoHtml = s.logoDataUrl
+                ? `<img src="${s.logoDataUrl}" alt="Logo" style="width:68px;height:68px;object-fit:contain;">`
+                : `<div style="width:62px;height:62px;border:1.5px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:9pt;text-align:center;">LENCANA<br>SEKOLAH</div>`;
+
+            let tableRows = '';
+            if (stats.logs.length === 0) {
+                tableRows = `
+                    <tr>
+                        <td style="text-align:center;">1.</td>
+                        <td>${malayDate}</td>
+                        <td>Pemantauan Pematuhan Tugas Rasmi &amp; Disiplin</td>
+                        <td>Tiada rekod kesalahan berdaftar (Peringatan pentadbiran umum).</td>
+                    </tr>
+                `;
+            } else {
+                tableRows = stats.logs.map((l, idx) => `
+                    <tr>
+                        <td style="text-align:center;">${idx + 1}.</td>
+                        <td style="white-space:nowrap;">${formatMalayDate(l.date)}<br><small>(${escapeHTML(l.time)})</small></td>
+                        <td>${escapeHTML(l.category)}<br><strong>[Tahap: ${escapeHTML(l.severity)}]</strong></td>
+                        <td>${escapeHTML(l.description)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const isTunjukSebab = suratType === 'SURAT TUNJUK SEBAB';
+            const closingClause = isTunjukSebab
+                ? `3. Sehubungan dengan itu, tuan/puan dikehendaki mengemukakan <strong>surat tunjuk sebab secara bertulis</strong> kepada pihak pentadbiran sekolah dalam tempoh <strong>tujuh (7) hari bekerja</strong> dari tarikh surat ini diterima bagi menjelaskan mengapa tindakan tatatertib tidak boleh diambil terhadap tuan/puan di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993.`
+                : `3. Sehubungan dengan itu, tuan/puan adalah diberi <strong>${escapeHTML(suratType)}</strong> agar mematuhi sepenuhnya arahan perkhidmatan, jadual waktu bertugas serta etika kerja perguruan pada masa akan datang. Kegagalan mematuhi peringatan ini boleh menyebabkan tindakan tatatertib yang lebih tegas diambil terhadap tuan/puan.`;
+
+            document.getElementById('suratPaperContent').innerHTML = `
+                <div style="display:flex; align-items:center; gap:16px; border-bottom:2.5px solid #000; padding-bottom:10px; margin-bottom:16px;">
+                    <div style="flex-shrink:0;">${logoHtml}</div>
+                    <div style="flex:1; text-align:center;">
+                        <div style="font-size:10pt; font-weight:bold; letter-spacing:0.5px;">${escapeHTML(s.ppdName)}</div>
+                        <div style="font-size:13.5pt; font-weight:bold; margin:2px 0;">${escapeHTML(s.schoolName)}</div>
+                        <div style="font-size:9.5pt;">${escapeHTML(s.schoolAddress)}</div>
+                        <div style="font-size:9pt;">${escapeHTML(s.schoolContact)}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                    <table style="width:auto; min-width:250px; border:none !important; margin:0 !important;">
+                        <tr>
+                            <td style="border:none !important; padding:1px 4px !important;">Ruj. Kami</td>
+                            <td style="border:none !important; padding:1px 4px !important;">: <strong>${escapeHTML(refInput.value)}</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="border:none !important; padding:1px 4px !important;">Tarikh</td>
+                            <td style="border:none !important; padding:1px 4px !important;">: ${escapeHTML(malayDate)}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <div><strong>${escapeHTML(teacher.nama)}</strong></div>
+                    <div>No. Kad Pengenalan: ${escapeHTML(teacher.ic || '-')}</div>
+                    <div>Gred Jawatan: ${escapeHTML(teacher.gred)} (${escapeHTML(teacher.jawatan || 'Guru Akademik')})</div>
+                    <div>${escapeHTML(s.schoolName)}</div>
+                </div>
+
+                <div style="margin-bottom:12px;">Tuan / Puan,</div>
+
+                <div style="font-weight:bold; text-decoration:underline; margin-bottom:12px; text-transform:uppercase;">
+                    ${escapeHTML(suratType)}: KETIDAKPATUHAN TUGAS RASMI DAN DISIPLIN PERKHIDMATAN
+                </div>
+
+                <p style="text-align:justify; margin-bottom:10px;">
+                    Dengan segala hormatnya perkara di atas adalah dirujuk.
+                </p>
+
+                <p style="text-align:justify; margin-bottom:10px;">
+                    2. Berdasarkan rekod pemantauan pentadbiran sekolah sehingga tarikh surat ini dikeluarkan, pihak pentadbiran mendapati tuan/puan telah melakukan ketidakpatuhan terhadap peraturan dan tugas rasmi seperti butiran berikut:
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:36px; text-align:center;">Bil.</th>
+                            <th style="width:110px;">Tarikh &amp; Masa</th>
+                            <th style="width:185px;">Kategori Salah Laku</th>
+                            <th>Butiran / Keterangan Kesalahan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+
+                <p style="text-align:justify; margin-top:10px; margin-bottom:14px;">
+                    ${closingClause}
+                </p>
+
+                <p style="margin-bottom:16px;">Sekian, terima kasih.</p>
+
+                <div style="font-weight:bold; margin-bottom:4px;">${escapeHTML(s.slogan)}</div>
+                <div style="font-weight:bold; margin-bottom:26px;">“MALAYSIA MADANI”</div>
+
+                <div style="margin-bottom:4px;">Saya yang menjalankan amanah,</div>
+                <div style="height:44px;"></div>
+                <div style="font-weight:bold;">(${escapeHTML(s.principalName)})</div>
+                <div>${escapeHTML(s.principalTitle)},</div>
+                <div>${escapeHTML(s.schoolName)}</div>
+
+                <div style="margin-top:22px; padding-top:8px; border-top:1px dashed #666; font-size:9pt;">
+                    <strong>Akuan Penerimaan Guru:</strong> Saya mengesahkan telah menerima salinan surat ini pada tarikh ___________________ .
+                    <br><br>
+                    Tandatangan Guru: ___________________________ &nbsp;&nbsp;&nbsp; Nama: ${escapeHTML(teacher.nama)}
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // IMPORT & EKSPORT CSV / EXCEL
         // =========================================================
         function openImportModal() {
-            document.getElementById('csvFileInput').value = '';
             document.getElementById('csvPasteTextarea').value = '';
+            document.getElementById('csvFileInput').value = '';
             document.getElementById('importPreviewBox').classList.add('hidden');
             pendingImportTeachers = [];
             document.getElementById('importModal').classList.remove('hidden');
@@ -2361,13 +2188,11 @@ Cara Pemasangan Pantas:
         }
 
         function downloadTeacherCSVTemplate() {
-            const code = appState.schoolSettings.schoolCode || 'SEKOLAH';
-            const csvContent = "Nama Guru,No Kad Pengenalan,Gred,Jawatan / Opsyen Subjek\n" +
-                               "Cikgu Ahmad bin Ali,840512-01-5211,DG44,Guru Bahasa Melayu\n" +
-                               "Pn. Siti Aminah binti Musa,880412-01-6122,DG41,Guru Matematik\n" +
-                               "En. Mohd Hafiz bin Razak,820919-01-5433,DG48,PK Pentadbiran\n";
-            triggerFileDownload(csvContent, `Templat_Guru_${code}.csv`, 'text/csv;charset=utf-8;');
-            showToast("Templat CSV guru berjaya dimuat turun!");
+            const csvContent = "Nama Guru,No. Kad Pengenalan,Gred,Jawatan / Opsyen\n" +
+                "Cikgu Ahmad bin Ali,840512-01-5211,DG44,Guru Bahasa Melayu\n" +
+                "Pn. Siti Aminah binti Musa,880412-01-6122,DG41,Guru Matematik\n";
+            triggerDownloadBlob(csvContent, `Templat_Guru_${appState.schoolSettings.schoolCode}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Templat CSV berjaya dimuat turun.');
         }
 
         function handleCSVFileUpload(event) {
@@ -2384,39 +2209,27 @@ Cara Pemasangan Pantas:
         function parseImportPreview() {
             const rawText = document.getElementById('csvPasteTextarea').value.trim();
             const previewBox = document.getElementById('importPreviewBox');
-            const previewBody = document.getElementById('importPreviewBody');
-
             if (!rawText) {
                 previewBox.classList.add('hidden');
                 pendingImportTeachers = [];
                 return;
             }
 
-            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
             const parsed = [];
 
-            lines.forEach((line, index) => {
-                // Sokong koma (CSV) atau tab (Copy-paste terus dari Excel)
-                const delimiter = line.includes('\t') ? '\t' : ',';
-                const cols = line.split(delimiter).map(c => c.replace(/^"|"$/g, '').trim());
+            lines.forEach((line, idx) => {
+                const separator = line.includes('\t') ? '\t' : ',';
+                const cols = line.split(separator).map(c => c.replace(/^"|"$/g, '').trim());
                 if (!cols[0]) return;
-
-                // Abaikan baris pengepala (header)
-                if (index === 0 && (cols[0].toLowerCase().includes('nama') || cols[0].toLowerCase() === 'bil')) return;
-
-                // Jika lajur pertama ialah nombor bil, anjakkan indeks
-                let offset = 0;
-                if (/^\d+$/.test(cols[0]) && cols.length >= 3) offset = 1;
-
-                const nama = cols[offset] || '';
-                if (!nama) return;
+                if (idx === 0 && cols[0].toLowerCase().includes('nama')) return;
 
                 parsed.push({
-                    id: 'IMP_' + Date.now() + '_' + index,
-                    nama: nama,
-                    ic: cols[offset + 1] || '-',
-                    gred: (cols[offset + 2] || 'DG41').toUpperCase(),
-                    jawatan: cols[offset + 3] || 'Guru Akademik'
+                    id: 'G' + (Date.now() + idx).toString().slice(-6),
+                    nama: cols[0],
+                    ic: cols[1] || '-',
+                    gred: cols[2] || 'DG44',
+                    jawatan: cols[3] || 'Guru Akademik'
                 });
             });
 
@@ -2426,14 +2239,14 @@ Cara Pemasangan Pantas:
                 return;
             }
 
-            document.getElementById('importPreviewCount').textContent = `${parsed.length} orang guru berjaya dikesan untuk diimport`;
-            previewBody.innerHTML = parsed.slice(0, 30).map((g, i) => `
+            document.getElementById('importPreviewCount').textContent = `${parsed.length} orang guru sedia untuk diimport:`;
+            document.getElementById('importPreviewBody').innerHTML = parsed.map((t, i) => `
                 <tr>
                     <td>${i + 1}</td>
-                    <td class="font-bold">${g.nama}</td>
-                    <td class="font-mono text-xs">${g.ic}</td>
-                    <td>${g.gred}</td>
-                    <td class="text-xs">${g.jawatan}</td>
+                    <td class="font-bold">${escapeHTML(t.nama)}</td>
+                    <td>${escapeHTML(t.ic)}</td>
+                    <td>${escapeHTML(t.gred)}</td>
+                    <td>${escapeHTML(t.jawatan)}</td>
                 </tr>
             `).join('');
             previewBox.classList.remove('hidden');
@@ -2441,43 +2254,39 @@ Cara Pemasangan Pantas:
 
         function confirmImportTeachers() {
             if (pendingImportTeachers.length === 0) {
-                showToast("Tiada data guru yang sah untuk diimport.", "error");
+                showToast('Tiada data guru yang sah untuk diimport.', 'error');
                 return;
             }
-
             const mode = document.getElementById('importModeSelect').value;
             if (mode === 'replace') {
                 appState.teachers = [...pendingImportTeachers];
-                appState.logs = [];
             } else {
                 appState.teachers = [...appState.teachers, ...pendingImportTeachers];
             }
 
-            saveState();
-            populateGuruDropdowns();
-            refreshAllViews();
+            saveStateToStorage();
             closeImportModal();
-            showToast(`Berjaya mengimport ${pendingImportTeachers.length} orang guru!`);
+            renderTeacherDirectory();
+            renderDashboard();
+            showToast(`${pendingImportTeachers.length} orang guru berjaya diimport.`);
         }
 
         function exportTeachersToCSV() {
             const s = appState.schoolSettings;
-            let csv = `"LAPORAN ANALISIS SALAH LAKU GURU - ${s.schoolName} (${s.schoolCode})"\n`;
-            csv += `"Tarikh Cetakan: ${formatDateMalay(new Date().toISOString().split('T')[0])}"\n\n`;
-            csv += "Bil,Nama Guru,No. Kad Pengenalan,Gred,Jawatan / Opsyen,Baki Skor Tatatertib (%),Jumlah Salah Laku,Kes Berat,Kes Sederhana,Kes Ringan,Status Tindakan\n";
+            let csv = `LAPORAN ANALISIS SALAH LAKU GURU - ${s.schoolName} (${s.schoolCode})\n`;
+            csv += "Bil,Nama Guru,No. Kad Pengenalan,Gred,Jawatan / Opsyen,Baki Skor (%),Jumlah Salah Laku,Kes Berat,Kes Sederhana,Kes Ringan\n";
 
-            appState.teachers.forEach((g, idx) => {
-                const st = calculateTeacherStats(g.id);
-                const status = st.needsWarning ? "PERLU SURAT PERINGATAN" : (st.totalOffenses > 0 ? "DALAM PEMANTAUAN" : "BERSIH");
-                csv += `${idx + 1},"${g.nama}","${g.ic}","${g.gred}","${g.jawatan}",${st.score},${st.totalOffenses},${st.berat},${st.sederhana},${st.ringan},"${status}"\n`;
+            appState.teachers.forEach((t, idx) => {
+                const st = calculateTeacherStats(t.id);
+                csv += `${idx + 1},"${t.nama}","${t.ic || '-'}","${t.gred}","${t.jawatan || '-'}",${st.score},${st.count},${st.berat},${st.sederhana},${st.ringan}\n`;
             });
 
-            triggerFileDownload(csv, `Laporan_Salah_Laku_${s.schoolCode}.csv`, 'text/csv;charset=utf-8;');
-            showToast("Laporan analisis salah laku (.csv) berjaya dieksport!");
+            triggerDownloadBlob(csv, `Laporan_Salah_Laku_${s.schoolCode}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Laporan analisis CSV berjaya dieksport.');
         }
 
         // =========================================================
-        // SANDARAN JSON & FAIL OFFLINE
+        // SANDARAN DATA & MUAT TURUN FAIL OFFLINE
         // =========================================================
         function openBackupModal() {
             document.getElementById('backupModal').classList.remove('hidden');
@@ -2487,88 +2296,7 @@ Cara Pemasangan Pantas:
             document.getElementById('backupModal').classList.add('hidden');
         }
 
-        function downloadOfflineHTMLCopy() {
-            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-            triggerFileDownload(htmlContent, "e_pantau_pentadbiran.html", "text/html;charset=utf-8;");
-            showToast("Salinan aplikasi offline (.html) berjaya dimuat turun!");
-        }
-
-        function exportFullJSONBackup() {
-            const code = appState.schoolSettings.schoolCode || 'SEKOLAH';
-            const jsonStr = JSON.stringify(appState, null, 2);
-            triggerFileDownload(jsonStr, `Sandaran_ePantau_${code}_${new Date().toISOString().split('T')[0]}.json`, "application/json");
-            showToast("Fail sandaran penuh (.json) berjaya dieksport!");
-        }
-
-        function importFullJSONBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (!Array.isArray(data.teachers)) throw new Error("Format tidak sah");
-                    appState.schoolSettings = { ...DEFAULT_SCHOOL_SETTINGS, ...(data.schoolSettings || {}) };
-                    appState.teachers = data.teachers;
-                    appState.logs = Array.isArray(data.logs)
-                        ? data.logs.filter(l => !l.type || l.type === 'salah_laku')
-                        : [];
-                    saveState();
-                    applySchoolSettingsToUI();
-                    populateGuruDropdowns();
-                    refreshAllViews();
-                    closeBackupModal();
-                    showToast("Data sandaran berjaya dipulihkan sepenuhnya!");
-                } catch (err) {
-                    showToast("Ralat: Fail sandaran JSON tidak sah.", "error");
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        // =========================================================
-        // MODAL PENGESAHAN & UTILITI BANTUAN
-        // =========================================================
-        function openConfirmModal(title, message, onProceed) {
-            document.getElementById('confirmModalTitle').textContent = title;
-            document.getElementById('confirmModalMessage').textContent = message;
-            pendingConfirmAction = onProceed;
-            document.getElementById('confirmModalProceedBtn').onclick = function() {
-                if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
-                closeConfirmModal();
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            pendingConfirmAction = null;
-        }
-
-        function confirmDeleteLog(logId) {
-            openConfirmModal(
-                "Padam Rekod Salah Laku?",
-                "Rekod salah laku ini akan dipadamkan secara kekal dan baki skor tatatertib guru akan dikira semula secara automatik.",
-                () => {
-                    appState.logs = appState.logs.filter(l => l.id !== logId);
-                    saveState();
-                    populateGuruDropdowns();
-                    refreshAllViews();
-                    showToast("Rekod salah laku berjaya dipadamkan.");
-                }
-            );
-        }
-
-        function formatDateMalay(isoDate) {
-            if (!isoDate) return '-';
-            const parts = isoDate.split('-');
-            if (parts.length !== 3) return isoDate;
-            const months = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-            const mIdx = parseInt(parts[1], 10) - 1;
-            return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
-        }
-
-        function triggerFileDownload(content, filename, mimeType) {
+        function triggerDownloadBlob(content, filename, mimeType) {
             const blob = new Blob([content], { type: mimeType });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2577,10 +2305,87 @@ Cara Pemasangan Pantas:
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        function downloadOfflineHTMLCopy() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            triggerDownloadBlob(fullHtml, 'e_pantau_pentadbiran.html', 'text/html;charset=utf-8;');
+            showToast('Fail aplikasi tunggal (.html) berjaya dimuat turun.');
+        }
+
+        function exportFullJSONBackup() {
+            const jsonStr = JSON.stringify(appState, null, 2);
+            const code = appState.schoolSettings.schoolCode || 'SEKOLAH';
+            triggerDownloadBlob(jsonStr, `Sandaran_ePantau_${code}.json`, 'application/json');
+            showToast('Fail sandaran penuh JSON berjaya dieksport.');
+        }
+
+        function importFullJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || !Array.isArray(imported.teachers)) {
+                        throw new Error('Format tidak sah');
+                    }
+                    appState.schoolSettings = { ...DEFAULT_SCHOOL_SETTINGS, ...(imported.schoolSettings || {}) };
+                    appState.teachers = imported.teachers;
+                    appState.logs = Array.isArray(imported.logs)
+                        ? imported.logs.filter(item => !item.type || item.type === 'offense')
+                        : [];
+                    saveStateToStorage();
+                    closeBackupModal();
+                    renderSchoolBranding();
+                    renderDashboard();
+                    renderTeacherDirectory();
+                    showToast('Data sandaran berjaya dipulihkan sepenuhnya.');
+                } catch (err) {
+                    showToast('Fail sandaran JSON tidak sah atau rosak.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================
+        // INISIALISASI APLIKASI SEMASA HALAMAN DIMUATKAN
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            setupPWAInstallability();
+
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const hh = String(today.getHours()).padStart(2, '0');
+            const min = String(today.getMinutes()).padStart(2, '0');
+
+            const dateStr = `${yyyy}-${mm}-${dd}`;
+            const logDateEl = document.getElementById('logDateInput');
+            const logTimeEl = document.getElementById('logTimeInput');
+            const suratDateEl = document.getElementById('suratDateInput');
+
+            if (logDateEl) logDateEl.value = dateStr;
+            if (logTimeEl) logTimeEl.value = `${hh}:${min}`;
+            if (suratDateEl) suratDateEl.value = dateStr;
+
+            const proceedBtn = document.getElementById('confirmModalProceedBtn');
+            if (proceedBtn) {
+                proceedBtn.addEventListener('click', () => {
+                    if (typeof pendingConfirmAction === 'function') {
+                        pendingConfirmAction();
+                    }
+                    closeConfirmModal();
+                });
+            }
+
+            renderSchoolBranding();
+            populateTeacherSelects();
+            renderDashboard();
+        });
     </script>
 </body>
 </html>
