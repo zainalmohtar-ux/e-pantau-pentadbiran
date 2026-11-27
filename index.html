@@ -1,820 +1,6 @@
 <!DOCTYPE html>
-<html lang="ms"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjE1NzMxOTIwMjYyODU4NTMwNiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzY5YmY2ZGVlY2FjZGZiOTFfZV9wYW50YXVfc2VjaGFudGVrLmh0bWwtMjQ3In0sImV4cCI6MTc5NTc2NjA0MiwiaWF0IjoxNzk1NzYyNDQyLCJhbGciOiJSUzI1NiJ9.ab4x8Z2JDGvNQccFzXw5hLb3R0iWueQPW6pwr9i6_2yXRe4LOgvT7xN-2SMJcslHlvS6b6VB7CeI3DVMniRIaTtXS_JpmlPFXxZm045CODqZTdYxDp46f9Nvtz-hnSQYPM3Rz8MofK6eYdtBuUWU2rBO0Eun1cZ3j0ERMa6RSKzi8m_B8sM3pLHkEQQAyttHEsENPxTWo1fQm8yz501xIuDT8JhXo6waZXgHtK8IYs7enQC1YOipn76AQtuiiwS5H-Quc8LI62HiTcW1ui3gntLSImQVCrkp4uV6DUjz_EGuZ3IDwYWtufRyTD-mgByW42EfG8C7CJ8BjQMTKpthxw","c_69bf6deecacdfb91_e_pantau_sechantek.html-247")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="ms">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#10234d">
@@ -823,9 +9,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="e-Pantau">
     <meta name="application-name" content="e-Pantau Pentadbiran">
-    <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
-    <link id="appleTouchIconLink" rel="apple-touch-icon" href="./icon-192.png">
-    <link id="faviconIconLink" rel="icon" type="image/png" href="./icon-192.png">
+    <link id="pwaManifestLink" rel="manifest">
+    <link id="appleTouchIconLink" rel="apple-touch-icon">
+    <link id="faviconIconLink" rel="icon" type="image/png">
     <title>e-Pantau Pentadbiran — Sistem Pemantauan Salah Laku Guru</title>
     <style>
         /* =========================================================
@@ -1255,11 +441,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-4 gap-3.5">
                 <!-- Identiti Sekolah & Lencana Dinamik -->
                 <div class="flex items-center gap-4">
-                    <div id="headerLogoBox" onclick="switchTab('tetapan')" class="rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition" style="width:2.75rem; height:2.75rem;" title="Klik untuk tukar logo &amp; nama sekolah"><svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none"><path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+                    <div id="headerLogoBox" onclick="switchTab('tetapan')" class="rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition" style="width:2.75rem; height:2.75rem;" title="Klik untuk tukar logo & nama sekolah">
+                        <svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="text-xs font-bold uppercase tracking-wider text-blue-200">Sistem Pengurusan Disiplin &amp; Tatatertib</span>
-                            <span id="offlineStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;"></span> PWA &amp; OFFLINE SEDIA</span>
+                            <span id="offlineStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                <span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+                                MOD OFFLINE
+                            </span>
                         </div>
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight mt-0.5">e-Pantau Pentadbiran</h1>
                         <div class="flex flex-wrap items-center gap-2 mt-1">
@@ -1274,15 +468,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- Butang Utiliti Pantas -->
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button type="button" id="installAppBtn" onclick="triggerInstallPWA()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Pasang aplikasi pada Android, iOS atau Komputer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"></path></svg>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
                         <span>Pasang App</span>
                     </button>
                     <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 btn-hover-emerald text-xs font-bold text-white flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Import senarai guru dari Excel atau CSV">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0-11l-4 4m4-4l4 4"></path></svg>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0-11l-4 4m4-4l4 4"/></svg>
                         <span>Import Guru (Excel/CSV)</span>
                     </button>
-                    <button type="button" onclick="openBackupModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 transition cursor-pointer" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);" title="Sandaran data &amp; muat turun fail offline">
-                        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path stroke-linecap="round" d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"></path></svg>
+                    <button type="button" onclick="openBackupModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 transition cursor-pointer" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);" title="Sandaran data & muat turun fail offline">
+                        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path stroke-linecap="round" d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
                         <span>Sandaran &amp; Offline</span>
                     </button>
                 </div>
@@ -1291,23 +485,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <!-- Bar Navigasi Utama -->
             <nav class="flex overflow-x-auto gap-1.5 pt-1" aria-label="Navigasi Utama">
                 <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn tab-active">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"></rect><rect x="10" y="8" width="4" height="12" rx="1"></rect><rect x="17" y="4" width="4" height="16" rx="1"></rect></svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
                     <span>Papan Pemuka &amp; Analisis</span>
                 </button>
                 <button type="button" onclick="switchTab('direktori')" id="tab-direktori" class="tab-btn">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path stroke-linecap="round" d="M3.5 19c.6-2.9 2.9-4.5 5.5-4.5s4.9 1.6 5.5 4.5"></path><circle cx="17" cy="9" r="2.5"></circle><path stroke-linecap="round" d="M16.5 14.5c2 0 3.7 1.1 4.2 3.2"></path></svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" d="M3.5 19c.6-2.9 2.9-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/><circle cx="17" cy="9" r="2.5"/><path stroke-linecap="round" d="M16.5 14.5c2 0 3.7 1.1 4.2 3.2"/></svg>
                     <span id="tabDirektoriLabel">Direktori Guru (23)</span>
                 </button>
                 <button type="button" onclick="switchTab('pantau')" id="tab-pantau" class="tab-btn">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3.5 19h17L12 4z"></path><path stroke-linecap="round" d="M12 10v4m0 2.5h.01"></path></svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L3.5 19h17L12 4z"/><path stroke-linecap="round" d="M12 10v4m0 2.5h.01"/></svg>
                     <span>Borang Log Salah Laku</span>
                 </button>
                 <button type="button" onclick="switchTab('surat')" id="tab-surat" class="tab-btn">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8V4h10v4M6 17H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2"></path><rect x="7" y="14" width="10" height="6" rx="1"></rect></svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8V4h10v4M6 17H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>
                     <span>Surat Peringatan Rasmi</span>
                 </button>
                 <button type="button" onclick="switchTab('tetapan')" id="tab-tetapan" class="tab-btn">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"></path></svg>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg>
                     <span>Tetapan Sekolah &amp; Logo</span>
                 </button>
             </nav>
@@ -1325,7 +519,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="executeNativeInstallPrompt()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold shadow-sm transition">
-                    Pasang Sekarang
+                    Install Sekarang
                 </button>
                 <button type="button" onclick="document.getElementById('pwaTopPromoBar').classList.add('hidden')" class="px-2 py-1 text-blue-200 hover:text-white text-xs font-bold">✕</button>
             </div>
@@ -1348,12 +542,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <p class="text-xs text-slate-500">Pemantauan tatatertib berterusan mengikut 6 kategori rasmi KPM.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button type="button" id="dashboardInstallAppBtn" onclick="triggerInstallPWA()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/></svg>
+                        <span>Install App</span>
+                    </button>
                     <button type="button" onclick="switchTab('pantau')" class="px-4 py-2.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"></path></svg>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
                         <span>Rekod Salah Laku Baharu</span>
                     </button>
                     <button type="button" onclick="exportTeachersToCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"></path></svg>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
                         <span>Eksport Analisis (.csv)</span>
                     </button>
                 </div>
@@ -1365,7 +563,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Jumlah Guru</span>
                         <div class="kpi-icon-box bg-blue-50 text-blue-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path stroke-linecap="round" d="M3.5 19c.6-2.8 2.8-4.3 5.5-4.3s4.9 1.5 5.5 4.3"></path><circle cx="17" cy="9" r="2.3"></circle><path stroke-linecap="round" d="M16.5 14.5c1.9 0 3.5 1 4 3"></path></svg>
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path stroke-linecap="round" d="M3.5 19c.6-2.8 2.8-4.3 5.5-4.3s4.9 1.5 5.5 4.3"/><circle cx="17" cy="9" r="2.3"/><path stroke-linecap="round" d="M16.5 14.5c1.9 0 3.5 1 4 3"/></svg>
                         </div>
                     </div>
                     <p id="kpiTotalTeachers" class="text-2xl font-extrabold text-slate-900">23</p>
@@ -1376,7 +574,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Purata Skor</span>
                         <div class="kpi-icon-box bg-emerald-50 text-emerald-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                     </div>
                     <p id="kpiAvgScore" class="text-2xl font-extrabold text-emerald-700">100%</p>
@@ -1387,7 +585,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Kes Salah Laku</span>
                         <div class="kpi-icon-box bg-amber-50 text-amber-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
                         </div>
                     </div>
                     <p id="kpiTotalOffenses" class="text-2xl font-extrabold text-amber-700">0</p>
@@ -1398,7 +596,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Perlu Surat</span>
                         <div class="kpi-icon-box bg-red-50 text-red-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                     </div>
                     <p id="kpiWarningNeeded" class="text-2xl font-extrabold text-red-700">0</p>
@@ -1409,7 +607,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Rekod Bersih</span>
                         <div class="kpi-icon-box bg-indigo-50 text-indigo-700">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5L4 6.5V12c0 4.95 3.41 9.58 8 10.75 4.59-1.17 8-5.8 8-10.75V6.5l-8-4z"></path></svg>
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5L4 6.5V12c0 4.95 3.41 9.58 8 10.75 4.59-1.17 8-5.8 8-10.75V6.5l-8-4z"/></svg>
                         </div>
                     </div>
                     <p id="kpiCleanTeachers" class="text-2xl font-extrabold text-indigo-700">23</p>
@@ -1426,67 +624,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <p class="text-xs text-slate-500">Taburan kekerapan ketidakpatuhan tugas rasmi guru.</p>
                         </div>
                     </div>
-                    <div id="categoryChartContainer" class="space-y-3.5">
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">1. Kelewatan Hadir Bertugas / Punch Card</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">2. Ketidakhadiran Bertugas Tanpa Cuti/Kebenaran</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">3. Gagal Menghantar RPH / Dokumen PdPc</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">4. Tidak Masuk Kelas / Meninggalkan PdPc Tanpa Sebab</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">5. Keingkaran Arahan Pentadbir / Tugas Rasmi</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-700">6. Tatatertib / Etika Kerja &amp; Penampilan</span>
-                            <span class="font-bold text-slate-400">0 kes</span>
-                        </div>
-                        <div style="width:100%; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#cbd5e1; border-radius:999px; transition:width 0.3s ease;"></div>
-                        </div>
-                    </div>
-                </div>
+                    <div id="categoryChartContainer" class="space-y-3.5"></div>
                 </div>
 
                 <div class="lg:col-span-5 space-y-6">
@@ -1495,37 +633,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <h3 class="text-base font-bold text-slate-900">Pecahan Tahap Keseriusan</h3>
                             <p class="text-xs text-slate-500">Perbandingan kes Berat, Sederhana dan Ringan.</p>
                         </div>
-                        <div id="severityChartContainer" class="space-y-2.5">
-                    <div class="p-2.5 rounded-xl border border-slate-200" style="background:#fef2f2;">
-                        <div class="flex justify-between text-xs font-bold mb-1" style="color:#991b1b;">
-                            <span>Berat (-35 Mata)</span>
-                            <span>0 kes (0%)</span>
-                        </div>
-                        <div style="width:100%; height:7px; background:rgba(255,255,255,0.8); border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#dc2626; border-radius:999px;"></div>
-                        </div>
-                    </div>
-                
-                    <div class="p-2.5 rounded-xl border border-slate-200" style="background:#fffbeb;">
-                        <div class="flex justify-between text-xs font-bold mb-1" style="color:#92400e;">
-                            <span>Sederhana (-20 Mata)</span>
-                            <span>0 kes (0%)</span>
-                        </div>
-                        <div style="width:100%; height:7px; background:rgba(255,255,255,0.8); border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#f59e0b; border-radius:999px;"></div>
-                        </div>
-                    </div>
-                
-                    <div class="p-2.5 rounded-xl border border-slate-200" style="background:#eff6ff;">
-                        <div class="flex justify-between text-xs font-bold mb-1" style="color:#1e40af;">
-                            <span>Ringan (-10 Mata)</span>
-                            <span>0 kes (0%)</span>
-                        </div>
-                        <div style="width:100%; height:7px; background:rgba(255,255,255,0.8); border-radius:999px; overflow:hidden;">
-                            <div style="width:0%; height:100%; background:#3b82f6; border-radius:999px;"></div>
-                        </div>
-                    </div>
-                </div>
+                        <div id="severityChartContainer" class="space-y-2.5"></div>
                     </div>
 
                     <div class="pro-card p-5 space-y-3">
@@ -1533,7 +641,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <h3 class="text-base font-bold text-slate-900">Guru Perlu Tindakan Surat</h3>
                             <p class="text-xs text-slate-500">Keutamaan tindakan surat peringatan / tunjuk sebab.</p>
                         </div>
-                        <div id="highRiskList" class="space-y-2.5"><div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold text-center">Semua guru berada dalam rekod disiplin bersih (0 salah laku).</div></div>
+                        <div id="highRiskList" class="space-y-2.5"></div>
                     </div>
                 </div>
             </div>
@@ -1559,7 +667,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 <th class="text-right">Tindakan</th>
                             </tr>
                         </thead>
-                        <tbody id="recentLogsTableBody"><tr><td colspan="6" class="text-center py-6 text-slate-500 text-xs sm:text-sm">Tiada rekod salah laku direkodkan setakat ini. Klik <strong>"+ Rekod Salah Laku Baharu"</strong> untuk menambah catatan.</td></tr></tbody>
+                        <tbody id="recentLogsTableBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -1572,7 +680,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="pro-card p-5 space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
-                        <h2 id="directoryHeaderTitle" class="text-lg font-extrabold text-slate-900">Direktori &amp; Rekod Salah Laku Guru (SEKOLAH KEBANGSAAN SERI CHANTEK)</h2>
+                        <h2 id="directoryHeaderTitle" class="text-lg font-extrabold text-slate-900">Direktori &amp; Rekod Salah Laku Guru</h2>
                         <p class="text-xs text-slate-500">Import senarai guru terus dari Excel/CSV, tambah guru baharu, atau padam senarai untuk tetapan baharu.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -1617,513 +725,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 <th class="text-right">Tindakan Pantas</th>
                             </tr>
                         </thead>
-                        <tbody id="teacherDirectoryBody">
-                    <tr>
-                        <td class="font-bold text-slate-500">1</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Hjh. Noraini binti Kassim</p>
-                                    <p class="text-xs text-slate-500">Gred DG48 • K/P: 760514-01-5122</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G01')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">PK Pentadbiran / Bahasa Melayu</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G01')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G01')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G01')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">2</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Roslan bin Abdul Rahman</p>
-                                    <p class="text-xs text-slate-500">Gred DG48 • K/P: 780921-01-5431</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G02')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">PK Hal Ehwal Murid / Matematik</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G02')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G02')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G02')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">3</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Mohd Hafiz bin Othman</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 810311-01-5893</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G03')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">PK Kokurikulum / Pendidikan Jasmani</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G03')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G03')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G03')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">4</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Siti Fatimah binti Yusof</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 820719-01-5244</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G04')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Ketua Panitia Bahasa Melayu</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G04')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G04')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G04')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">5</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Cik Nurul Aina binti Zulkifli</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 910214-01-6128</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G05')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Ketua Panitia Bahasa Inggeris</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G05')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G05')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G05')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">6</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Azman bin Hashim</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 801105-01-5317</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G06')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Ketua Panitia Matematik</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G06')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G06')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G06')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">7</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Rohana binti Ibrahim</p>
-                                    <p class="text-xs text-slate-500">Gred DG48 • K/P: 790428-01-5672</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G07')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Ketua Panitia Sains</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G07')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G07')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G07')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">8</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Ustaz Mohd Syafiq bin Ismail</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 870816-01-5911</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G08')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Ketua Panitia Pendidikan Islam</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G08')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G08')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G08')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">9</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Ustazah Nurul Huda binti Ahmad</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 890125-01-6044</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G09')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Pendidikan Islam / j-QAF</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G09')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G09')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G09')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">10</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Khairul Anuar bin Salleh</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 840612-01-5789</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G10')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Setiausaha Sukan / PJK</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G10')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G10')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G10')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">11</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Faridah binti Mohamad</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 830903-01-5190</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G11')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Bimbingan &amp; Kaunseling</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G11')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G11')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G11')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">12</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Zalina binti Bakar</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 851219-01-5532</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G12')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Media &amp; Perpustakaan</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G12')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G12')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G12')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">13</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Amirul Mukminin bin Razak</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 920507-01-6345</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G13')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Penyelaras ICT / RBT</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G13')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G13')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G13')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">14</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Haslinda binti Jaafar</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 810824-01-5488</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G14')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Pemulihan Khas</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G14')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G14')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G14')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">15</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Cik Farah Wahida binti Mansor</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 930318-01-6412</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G15')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Prasekolah</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G15')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G15')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G15')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">16</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Zulkarnain bin Talib</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 860402-01-5821</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G16')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Sejarah / Moral</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G16')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G16')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G16')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">17</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Norazlin binti Daud</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 880711-01-5966</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G17')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Bahasa Inggeris</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G17')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G17')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G17')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">18</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Muhd Firdaus bin Karim</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 900929-01-6219</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G18')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Matematik / Sains</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G18')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G18')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G18')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">19</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Suzana binti Alias</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 820215-01-5374</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G19')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Bahasa Melayu</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G19')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G19')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G19')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">20</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Ustaz Ahmad Tarmizi bin Wahab</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 850630-01-5695</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G20')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Bahasa Arab</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G20')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G20')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G20')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">21</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Mazlina binti Omar</p>
-                                    <p class="text-xs text-slate-500">Gred DG44 • K/P: 841017-01-5510</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G21')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Pendidikan Seni Visual</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G21')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G21')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G21')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">22</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">En. Wan Mohd Hafizi bin Wan Ali</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 891108-01-6153</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G22')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Pendidikan Muzik / BM</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G22')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G22')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G22')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                
-                    <tr>
-                        <td class="font-bold text-slate-500">23</td>
-                        <td>
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <p class="font-bold text-slate-900">Pn. Norshahida binti Hamid</p>
-                                    <p class="text-xs text-slate-500">Gred DG41 • K/P: 910822-01-6280</p>
-                                </div>
-                                <button type="button" onclick="openEditTeacherModal('G23')" class="text-xs text-blue-600 underline font-semibold shrink-0">Edit</button>
-                            </div>
-                        </td>
-                        <td class="text-xs text-slate-700 font-medium">Guru Data / RBT</td>
-                        <td class="text-center"><span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">100%</span></td>
-                        <td class="text-center font-bold text-slate-500">0 Kes</td>
-                        <td class="text-center text-xs font-mono text-slate-600">-</td>
-                        <td class="text-right whitespace-nowrap">
-                            <button type="button" onclick="openLogForTeacher('G23')" class="px-2.5 py-1.5 rounded-xl bg-red-600 btn-hover-red text-white text-xs font-bold mr-1">+ Salah Laku</button>
-                            <button type="button" onclick="openSuratForTeacher('G23')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold mr-1">Surat</button>
-                            <button type="button" onclick="confirmDeleteTeacher('G23')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-700 text-xs font-bold" title="Padam guru">✕</button>
-                        </td>
-                    </tr>
-                </tbody>
+                        <tbody id="teacherDirectoryBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -2143,25 +745,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <form onsubmit="submitMonitoringLog(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">1. Pilih Nama Guru *</label>
-                        <select id="logGuruSelect" required="" class="form-input font-semibold"><option value="G01">1. Pn. Hjh. Noraini binti Kassim (DG48)</option><option value="G02">2. En. Roslan bin Abdul Rahman (DG48)</option><option value="G03">3. En. Mohd Hafiz bin Othman (DG44)</option><option value="G04">4. Pn. Siti Fatimah binti Yusof (DG44)</option><option value="G05">5. Cik Nurul Aina binti Zulkifli (DG41)</option><option value="G06">6. En. Azman bin Hashim (DG44)</option><option value="G07">7. Pn. Rohana binti Ibrahim (DG48)</option><option value="G08">8. Ustaz Mohd Syafiq bin Ismail (DG44)</option><option value="G09">9. Ustazah Nurul Huda binti Ahmad (DG41)</option><option value="G10">10. En. Khairul Anuar bin Salleh (DG44)</option><option value="G11">11. Pn. Faridah binti Mohamad (DG44)</option><option value="G12">12. Pn. Zalina binti Bakar (DG44)</option><option value="G13">13. En. Amirul Mukminin bin Razak (DG41)</option><option value="G14">14. Pn. Haslinda binti Jaafar (DG44)</option><option value="G15">15. Cik Farah Wahida binti Mansor (DG41)</option><option value="G16">16. En. Zulkarnain bin Talib (DG44)</option><option value="G17">17. Pn. Norazlin binti Daud (DG41)</option><option value="G18">18. En. Muhd Firdaus bin Karim (DG41)</option><option value="G19">19. Pn. Suzana binti Alias (DG44)</option><option value="G20">20. Ustaz Ahmad Tarmizi bin Wahab (DG44)</option><option value="G21">21. Pn. Mazlina binti Omar (DG44)</option><option value="G22">22. En. Wan Mohd Hafizi bin Wan Ali (DG41)</option><option value="G23">23. Pn. Norshahida binti Hamid (DG41)</option></select>
+                        <select id="logGuruSelect" required class="form-input font-semibold"></select>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">2. Kategori Salah Laku Rasmi KPM *</label>
-                            <select id="logCategorySelect" required="" class="form-input">
+                            <select id="logCategorySelect" required class="form-input">
                                 <option value="Kelewatan Hadir Bertugas / Punch Card">1. Kelewatan Hadir Bertugas / Punch Card</option>
                                 <option value="Ketidakhadiran Bertugas Tanpa Cuti/Kebenaran">2. Ketidakhadiran Bertugas Tanpa Cuti/Kebenaran</option>
                                 <option value="Gagal Menghantar RPH / Dokumen PdPc">3. Gagal Menghantar RPH / Dokumen PdPc</option>
                                 <option value="Tidak Masuk Kelas / Meninggalkan PdPc Tanpa Sebab">4. Tidak Masuk Kelas / Meninggalkan PdPc Tanpa Sebab</option>
                                 <option value="Keingkaran Arahan Pentadbir / Tugas Rasmi">5. Keingkaran Arahan Pentadbir / Tugas Rasmi</option>
-                                <option value="Tatatertib / Etika Kerja &amp; Penampilan">6. Tatatertib / Etika Kerja &amp; Penampilan</option>
+                                <option value="Tatatertib / Etika Kerja & Penampilan">6. Tatatertib / Etika Kerja &amp; Penampilan</option>
                             </select>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">3. Tahap Keseriusan Kesalahan *</label>
-                            <select id="logSeveritySelect" required="" class="form-input font-semibold">
+                            <select id="logSeveritySelect" required class="form-input font-semibold">
                                 <option value="Ringan">Ringan (-10 Mata Skor)</option>
                                 <option value="Sederhana">Sederhana (-20 Mata Skor)</option>
                                 <option value="Berat">Berat (-35 Mata Skor • Syor Surat Tunjuk Sebab)</option>
@@ -2172,17 +774,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">4. Tarikh Kejadian *</label>
-                            <input type="date" id="logDateInput" required="" class="form-input">
+                            <input type="date" id="logDateInput" required class="form-input">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">5. Masa Kejadian *</label>
-                            <input type="time" id="logTimeInput" required="" class="form-input">
+                            <input type="time" id="logTimeInput" required class="form-input">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">6. Keterangan Terperinci Salah Laku / Bukti Pemantauan *</label>
-                        <textarea id="logDescriptionInput" rows="3" required="" placeholder="Nyatakan fakta kejadian, masa sebenar, kelas terlibat atau bukti rekod kehadiran/e-RPH..." class="form-input"></textarea>
+                        <textarea id="logDescriptionInput" rows="3" required placeholder="Nyatakan fakta kejadian, masa sebenar, kelas terlibat atau bukti rekod kehadiran/e-RPH..." class="form-input"></textarea>
                     </div>
 
                     <div>
@@ -2210,7 +812,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <p class="text-xs text-slate-500">Pilih guru dan jenis surat untuk dijana secara automatik berserta jadual rekod salah laku.</p>
                     </div>
                     <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-blue-600 btn-hover-blue text-white text-xs font-extrabold flex items-center gap-2 shadow-md">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8V4h10v4M6 17H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2"></path><rect x="7" y="14" width="10" height="6" rx="1"></rect></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8V4h10v4M6 17H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></svg>
                         <span>Cetak Surat Terus (A4)</span>
                     </button>
                 </div>
@@ -2218,20 +820,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pilih Guru</label>
-                        <select id="suratGuruSelect" onchange="renderSuratPreview()" class="form-input text-xs font-semibold"><option value="G01">1. Pn. Hjh. Noraini binti Kassim (DG48)</option><option value="G02">2. En. Roslan bin Abdul Rahman (DG48)</option><option value="G03">3. En. Mohd Hafiz bin Othman (DG44)</option><option value="G04">4. Pn. Siti Fatimah binti Yusof (DG44)</option><option value="G05">5. Cik Nurul Aina binti Zulkifli (DG41)</option><option value="G06">6. En. Azman bin Hashim (DG44)</option><option value="G07">7. Pn. Rohana binti Ibrahim (DG48)</option><option value="G08">8. Ustaz Mohd Syafiq bin Ismail (DG44)</option><option value="G09">9. Ustazah Nurul Huda binti Ahmad (DG41)</option><option value="G10">10. En. Khairul Anuar bin Salleh (DG44)</option><option value="G11">11. Pn. Faridah binti Mohamad (DG44)</option><option value="G12">12. Pn. Zalina binti Bakar (DG44)</option><option value="G13">13. En. Amirul Mukminin bin Razak (DG41)</option><option value="G14">14. Pn. Haslinda binti Jaafar (DG44)</option><option value="G15">15. Cik Farah Wahida binti Mansor (DG41)</option><option value="G16">16. En. Zulkarnain bin Talib (DG44)</option><option value="G17">17. Pn. Norazlin binti Daud (DG41)</option><option value="G18">18. En. Muhd Firdaus bin Karim (DG41)</option><option value="G19">19. Pn. Suzana binti Alias (DG44)</option><option value="G20">20. Ustaz Ahmad Tarmizi bin Wahab (DG44)</option><option value="G21">21. Pn. Mazlina binti Omar (DG44)</option><option value="G22">22. En. Wan Mohd Hafizi bin Wan Ali (DG41)</option><option value="G23">23. Pn. Norshahida binti Hamid (DG41)</option></select>
+                        <select id="suratGuruSelect" onchange="renderSuratPreview()" class="form-input text-xs font-semibold"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Jenis Surat Rasmi</label>
                         <select id="suratTypeSelect" onchange="renderSuratPreview()" class="form-input text-xs font-semibold">
                             <option value="PERINGATAN LISAN BERDOKUMEN">Peringatan Lisan Berdokumen</option>
-                            <option value="SURAT PERINGATAN PERTAMA" selected="">Surat Peringatan Pertama</option>
+                            <option value="SURAT PERINGATAN PERTAMA" selected>Surat Peringatan Pertama</option>
                             <option value="SURAT PERINGATAN KEDUA">Surat Peringatan Kedua</option>
                             <option value="SURAT TUNJUK SEBAB">Surat Tunjuk Sebab (Tatatertib)</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">No. Rujukan Fail</label>
-                        <input type="text" id="suratRefInput" oninput="this.dataset.auto='false'; renderSuratPreview()" class="form-input text-xs font-mono" data-auto="true">
+                        <input type="text" id="suratRefInput" oninput="this.dataset.auto='false'; renderSuratPreview()" class="form-input text-xs font-mono">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Tarikh Surat</label>
@@ -2242,105 +844,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <!-- Pratonton Kertas Surat Rasmi A4 -->
             <div class="print-only-container overflow-x-auto pb-6">
-                <div id="suratPaperContent" class="surat-paper">
-                <!-- Kepala Surat Rasmi -->
-                <div style="display:flex; align-items:center; gap:16px; border-bottom:2.5px solid #000; padding-bottom:10px; margin-bottom:14px;">
-                    <div style="flex-shrink:0;"><div style="width:64px; height:64px; border:2px solid #000; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:9pt; text-align:center;">LENCANA<br>SEKOLAH</div></div>
-                    <div style="flex:1;">
-                        <div style="font-size:13pt; font-weight:bold; letter-spacing:0.3px;">SEKOLAH KEBANGSAAN SERI CHANTEK</div>
-                        <div style="font-size:9.5pt; font-weight:bold;">PEJABAT PENDIDIKAN DAERAH / JABATAN PENDIDIKAN NEGERI</div>
-                        <div style="font-size:9.5pt;">83500 Parit Sulong, Johor Darul Ta'zim</div>
-                        <div style="font-size:9pt;">Tel: 07-4186210 • Emel: jba0045@moe.edu.my</div>
-                    </div>
-                </div>
-
-                <!-- Rujukan & Tarikh -->
-                <div style="display:flex; justify-content:flex-end; margin-bottom:14px; font-size:10.5pt;">
-                    <table style="width:auto; border:none !important; margin:0 !important;">
-                        <tbody><tr>
-                            <td style="border:none !important; padding:1px 6px !important;">Ruj. Kami</td>
-                            <td style="border:none !important; padding:1px 4px !important;">:</td>
-                            <td style="border:none !important; padding:1px 0 !important; font-weight:bold;">JBA0045/500-4/2 (2026/01)</td>
-                        </tr>
-                        <tr>
-                            <td style="border:none !important; padding:1px 6px !important;">Tarikh</td>
-                            <td style="border:none !important; padding:1px 4px !important;">:</td>
-                            <td style="border:none !important; padding:1px 0 !important;">27 November 2026</td>
-                        </tr>
-                    </tbody></table>
-                </div>
-
-                <!-- Penerima -->
-                <div style="margin-bottom:14px;">
-                    <div><strong>Pn. Hjh. Noraini binti Kassim</strong></div>
-                    <div>No. Kad Pengenalan: 760514-01-5122</div>
-                    <div>Gred DG48 (PK Pentadbiran / Bahasa Melayu)</div>
-                    <div>SEKOLAH KEBANGSAAN SERI CHANTEK</div>
-                </div>
-
-                <p style="margin-bottom:10px;">Tuan/Puan,</p>
-
-                <!-- Tajuk Surat -->
-                <div style="font-weight:bold; text-transform:uppercase; margin-bottom:12px; text-decoration:underline;">
-                    SURAT PERINGATAN PERTAMA: PEMATUHAN TATATERTIB DAN PELAKSANAAN TUGAS RASMI GURU
-                </div>
-
-                <p style="text-align:justify; margin-bottom:10px;">
-                    Dengan segala hormatnya perkara di atas adalah dirujuk.
-                </p>
-
-                <p style="text-align:justify; margin-bottom:10px;">
-                    2. Berdasarkan rekod pemantauan pentadbiran <strong>SEKOLAH KEBANGSAAN SERI CHANTEK</strong>, pihak sekolah mendapati bahawa tuan/puan telah melakukan ketidakpatuhan tugas rasmi / salah laku sebagaimana butiran berikut:
-                </p>
-
-                
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:35px; text-align:center;">Bil</th>
-                                <th style="width:125px;">Tarikh &amp; Masa</th>
-                                <th>Kategori Salah Laku</th>
-                                <th style="width:80px; text-align:center;">Tahap</th>
-                                <th>Keterangan Kejadian</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td style="text-align:center;">1</td>
-                                <td>27 November 2026</td>
-                                <td>Pemantauan Pentadbiran &amp; Pematuhan Tugas Rasmi</td>
-                                <td style="text-align:center;">Peringatan</td>
-                                <td>Peringatan pematuhan masa bertugas, penghantaran RPH dan pelaksanaan PdPc mengikut jadual waktu rasmi sekolah.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                
-
-                <p style="text-align:justify; margin-bottom:10px;">3. Pihak pentadbiran sekolah memandang serius perkara ini kerana ia boleh menjejaskan kelancaran pengurusan sekolah serta keberkesanan pembelajaran murid. Tuan/puan dinasihatkan supaya mengambil langkah penambahbaikan segera dan memastikan perkara seumpama ini tidak berulang pada masa hadapan.</p>
-
-                <p style="text-align:justify; margin-bottom:14px;">
-                    4. Kerjasama dan perhatian segera tuan/puan dalam mematuhi peraturan perkhidmatan awam amat dihargai demi kecemerlangan sekolah.
-                </p>
-
-                <p style="margin-bottom:10px;">Sekian, terima kasih.</p>
-
-                <div style="font-weight:bold; margin-bottom:4px;">“MALAYSIA MADANI”</div>
-                <div style="font-weight:bold; margin-bottom:28px;">“BERKHIDMAT UNTUK NEGARA”</div>
-
-                <p style="margin-bottom:36px;">Saya yang menjalankan amanah,</p>
-
-                <div>
-                    <div>........................................................................</div>
-                    <div style="font-weight:bold;">(EN. AHMAD ZAKI BIN HJ. SULAIMAN)</div>
-                    <div>Guru Besar</div>
-                    <div>SEKOLAH KEBANGSAAN SERI CHANTEK</div>
-                </div>
-
-                <div style="margin-top:20px; font-size:9.5pt;">
-                    <div>s.k.: 1. Fail Peribadi Sekolah (Pn. Hjh. Noraini binti Kassim)</div>
-                    <div style="padding-left:24px;">2. Fail Tatatertib &amp; Pemantauan Pentadbiran</div>
-                </div>
-            </div>
+                <div id="suratPaperContent" class="surat-paper"></div>
             </div>
         </section>
 
@@ -2367,7 +871,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                 <!-- Muat Naik Logo Sekolah -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl bg-blue-50/60 border border-blue-200">
-                    <div id="settingsLogoPreview" class="rounded-2xl bg-white p-2 flex items-center justify-center border border-slate-300 shadow-sm shrink-0" style="width:4.5rem; height:4.5rem;"><svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none"><path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+                    <div id="settingsLogoPreview" class="rounded-2xl bg-white p-2 flex items-center justify-center border border-slate-300 shadow-sm shrink-0" style="width:4.5rem; height:4.5rem;"></div>
                     <div class="space-y-2 flex-1">
                         <p class="text-xs font-extrabold uppercase text-slate-800">Lencana / Logo Rasmi Sekolah (PNG / JPG / SVG)</p>
                         <p class="text-xs text-slate-600">Disimpan terus dalam storan luar talian peranti (maksimum 1.5MB).</p>
@@ -2383,49 +887,49 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Penuh Sekolah *</label>
-                            <input type="text" id="setSchoolName" required="" class="form-input font-bold">
+                            <input type="text" id="setSchoolName" required class="form-input font-bold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Kod Sekolah *</label>
-                            <input type="text" id="setSchoolCode" required="" class="form-input font-mono font-bold">
+                            <input type="text" id="setSchoolCode" required class="form-input font-mono font-bold">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Pejabat Pendidikan Daerah / Jabatan Pendidikan Negeri *</label>
-                        <input type="text" id="setPpdName" required="" class="form-input">
+                        <input type="text" id="setPpdName" required class="form-input">
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Alamat Lengkap Sekolah *</label>
-                            <input type="text" id="setSchoolAddress" required="" class="form-input">
+                            <input type="text" id="setSchoolAddress" required class="form-input">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">No. Telefon &amp; Emel Rasmi *</label>
-                            <input type="text" id="setSchoolContact" required="" class="form-input">
+                            <input type="text" id="setSchoolContact" required class="form-input">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Penuh Guru Besar / Pengetua *</label>
-                            <input type="text" id="setPrincipalName" required="" class="form-input font-bold">
+                            <input type="text" id="setPrincipalName" required class="form-input font-bold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Jawatan Pentadbir *</label>
-                            <input type="text" id="setPrincipalTitle" required="" class="form-input">
+                            <input type="text" id="setPrincipalTitle" required class="form-input">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Awalan No. Rujukan Fail Tatatertib *</label>
-                            <input type="text" id="setRefPrefix" required="" class="form-input font-mono">
+                            <input type="text" id="setRefPrefix" required class="form-input font-mono">
                         </div>
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Slogan Rasmi Surat *</label>
-                            <input type="text" id="setSlogan" required="" class="form-input">
+                            <input type="text" id="setSlogan" required class="form-input">
                         </div>
                     </div>
 
@@ -2481,9 +985,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <div>
                 <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Atau Tampal (Paste) Data Terus Dari Excel Di Sini:</label>
-                <textarea id="csvPasteTextarea" rows="4" oninput="parseImportPreview()" placeholder="Contoh:
-Cikgu Ahmad bin Ali, 840512-01-5211, DG44, Guru Bahasa Melayu
-Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-input text-xs font-mono"></textarea>
+                <textarea id="csvPasteTextarea" rows="4" oninput="parseImportPreview()" placeholder="Contoh:&#10;Cikgu Ahmad bin Ali, 840512-01-5211, DG44, Guru Bahasa Melayu&#10;Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-input text-xs font-mono"></textarea>
             </div>
 
             <div id="importPreviewBox" class="hidden space-y-2">
@@ -2524,19 +1026,19 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
                 <input type="hidden" id="editTeacherId">
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Penuh Guru *</label>
-                    <input type="text" id="teacherNameInput" required="" class="form-input">
+                    <input type="text" id="teacherNameInput" required class="form-input">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">No. Kad Pengenalan *</label>
-                        <input type="text" id="teacherIcInput" required="" placeholder="Contoh: 840512-01-5211" class="form-input">
+                        <input type="text" id="teacherIcInput" required placeholder="Contoh: 840512-01-5211" class="form-input">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Gred Jawatan *</label>
                         <select id="teacherGradeInput" class="form-input">
                             <option value="DG41">DG41</option>
                             <option value="DG42">DG42</option>
-                            <option value="DG44" selected="">DG44</option>
+                            <option value="DG44" selected>DG44</option>
                             <option value="DG48">DG48</option>
                             <option value="DG52">DG52</option>
                             <option value="DG54">DG54</option>
@@ -2545,7 +1047,7 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Jawatan / Opsyen Subjek *</label>
-                    <input type="text" id="teacherRoleInput" required="" placeholder="Contoh: Guru Bahasa Melayu / Setiausaha Kurikulum" class="form-input">
+                    <input type="text" id="teacherRoleInput" required placeholder="Contoh: Guru Bahasa Melayu / Setiausaha Kurikulum" class="form-input">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
                     <button type="button" onclick="closeTeacherModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
@@ -2606,43 +1108,43 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
     <!-- =========================================================
          MODAL 5: PANDUAN PEMASANGAN APLIKASI (ANDROID / iOS / PC)
          ========================================================= -->
-    <div id="installGuideModal" class="fixed inset-0 z-60 modal-backdrop flex items-center justify-center p-4 no-print">
+    <div id="installGuideModal" class="hidden fixed inset-0 z-60 modal-backdrop flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
-                    <h3 class="text-lg font-extrabold text-slate-900">Pasang e-Pantau Pada Peranti Anda</h3>
-                    <p id="pwaEngineStatusText" class="text-xs text-emerald-700 font-semibold mt-0.5">Status PWA: Mod Fail Tempatan (Gunakan menu pelayar 'Add to Home Screen').</p>
+                    <h3 class="text-lg font-extrabold text-slate-900">Install Aplikasi e-Pantau Pentadbiran</h3>
+                    <p id="pwaEngineStatusText" class="text-xs text-emerald-700 font-semibold mt-0.5">Sedia dipasang terus pada peranti Android, iOS &amp; Komputer.</p>
                 </div>
                 <button type="button" onclick="closeInstallGuideModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 font-bold">✕</button>
             </div>
 
-            <div id="directInstallBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
-                <div class="text-xs text-emerald-900">
-                    <strong>Pemasangan Pantas Tersedia!</strong> Klik butang di sebelah untuk memasang terus sebagai aplikasi.
-                </div>
-                <button type="button" onclick="executeNativeInstallPrompt()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 shadow-sm">Pasang Sekarang</button>
-            </div>
-
-            <!-- Pautan Terus & Kod QR Pemasangan Peranti -->
-            <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
+            <!-- Pautan Terus Aplikasi & Butang Install -->
+            <div class="p-4 rounded-xl bg-blue-50/90 border border-blue-200 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase text-blue-900">Pautan Aplikasi &amp; Muat Turun Fail Peranti</span>
-                    <span id="pwaHostTypeBadge" class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Mod Fail Offline</span>
+                    <span class="text-xs font-extrabold uppercase text-blue-900">Pautan Rasmi Aplikasi</span>
+                    <span id="pwaHostTypeBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Aktif</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="text" id="pwaCurrentShareUrl" readonly="" class="form-input text-xs font-mono bg-white" style="padding:0.45rem 0.7rem;">
-                    <button type="button" onclick="copyCurrentPWALink()" class="px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shrink-0">
+                    <input type="text" id="pwaCurrentShareUrl" value="https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/" readonly class="form-input text-xs font-mono bg-white font-semibold text-blue-900" style="padding:0.55rem 0.75rem;">
+                    <button type="button" onclick="copyCurrentPWALink()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">
                         Salin Link
                     </button>
                 </div>
-                <p id="pwaLinkHintText" class="text-xs text-slate-600 leading-relaxed">Untuk pemasangan terus di telefon/komputer: klik <strong>Muat Turun (.html)</strong> untuk hantar ke WhatsApp/Telegram, atau <strong>Muat Turun Pakej PWA (.zip)</strong> untuk dimuat naik ke GitHub Pages / Netlify secara percuma.</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" id="directInstallBanner" onclick="executeNativeInstallPrompt()" class="hidden flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold text-center shadow-sm">
+                        Install Terus Ke Peranti
+                    </button>
+                    <a href="https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/" target="_blank" rel="noopener" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold text-center shadow-sm" style="text-decoration:none;">
+                        Buka Pautan Aplikasi ↗
+                    </a>
+                </div>
             </div>
 
             <div class="space-y-3 text-xs text-slate-700">
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                     <p class="font-extrabold text-slate-900 mb-1">1. Telefon Android (Google Chrome / Edge)</p>
                     <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Buka fail atau pautan aplikasi ini menggunakan pelayar <strong>Google Chrome</strong>.</li>
+                        <li>Buka pautan aplikasi di atas menggunakan pelayar <strong>Google Chrome</strong>.</li>
                         <li>Tekan ikon <strong>Menu (⋮)</strong> di penjuru atas kanan pelayar.</li>
                         <li>Pilih <strong>"Install app"</strong> atau <strong>"Add to Home screen" (Tambah ke Skrin Utama)</strong>.</li>
                     </ol>
@@ -2651,7 +1153,7 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                     <p class="font-extrabold text-slate-900 mb-1">2. Telefon iPhone / iPad (iOS Safari)</p>
                     <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Buka aplikasi ini menggunakan pelayar <strong>Safari</strong>.</li>
+                        <li>Buka pautan aplikasi di atas menggunakan pelayar <strong>Safari</strong>.</li>
                         <li>Tekan ikon <strong>Kongsi / Share (kotak beranak panah ke atas)</strong> di bahagian bawah.</li>
                         <li>Tatal ke bawah dan pilih <strong>"Add to Home Screen" (Tambah ke Skrin Utama)</strong>, kemudian tekan <strong>Add</strong>.</li>
                     </ol>
@@ -2660,22 +1162,14 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                     <p class="font-extrabold text-slate-900 mb-1">3. Komputer Windows / Mac (Chrome / Edge)</p>
                     <ol style="padding-left:1.25rem; list-style-type:decimal;" class="space-y-1">
-                        <li>Klik ikon <strong>Pasang (Install)</strong> di hujung kanan bar alamat pelayar <em>atau</em> klik Menu <strong>(⋮) → Save and share → Install page as app</strong>.</li>
-                        <li>Aplikasi akan muncul sebagai ikon desktop dan tetingkap kendiri tanpa bar pelayar.</li>
+                        <li>Klik ikon <strong>Install</strong> di hujung kanan bar alamat pelayar <em>atau</em> klik Menu <strong>(⋮) &rarr; Save and share &rarr; Install page as app</strong>.</li>
+                        <li>Aplikasi akan dipasang terus sebagai ikon desktop tanpa bar pelayar.</li>
                     </ol>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="downloadOfflineHTMLCopy()" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100">
-                        Muat Turun (.html)
-                    </button>
-                    <button type="button" onclick="downloadPWAZipArchive()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm" title="Muat turun 1 fail ZIP lengkap sedia untuk hosting PWA">
-                        Muat Turun Pakej PWA (.zip)
-                    </button>
-                </div>
-                <button type="button" onclick="closeInstallGuideModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Faham &amp; Tutup</button>
+            <div class="flex justify-end pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeInstallGuideModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>
             </div>
         </div>
     </div>
@@ -2704,6 +1198,7 @@ Pn. Siti Aminah binti Musa, 880412-01-6122, DG41, Guru Matematik" class="form-in
          ========================================================= -->
     <script>
         const STORAGE_KEY = 'epantau_pentadbiran_v1_data';
+        const OFFICIAL_PWA_URL = 'https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/';
 
         const DEFAULT_SCHOOL_SETTINGS = {
             schoolName: "SEKOLAH KEBANGSAAN SERI CHANTEK",
@@ -3208,6 +1703,12 @@ Cara Pemasangan Pantas:
             deferredInstallPrompt = null;
             const promoBar = document.getElementById('pwaTopPromoBar');
             if (promoBar) promoBar.classList.add('hidden');
+            const dashBtn = document.getElementById('dashboardInstallAppBtn');
+            if (dashBtn) {
+                dashBtn.innerHTML = `<span>App Dipasang ✓</span>`;
+                dashBtn.classList.remove('bg-amber-400', 'text-slate-900');
+                dashBtn.classList.add('bg-emerald-600', 'text-white');
+            }
             closeInstallGuideModal();
             showToast("Aplikasi e-Pantau berjaya dipasang pada peranti anda!");
         });
@@ -3224,38 +1725,26 @@ Cara Pemasangan Pantas:
         function populatePWAShareLinkInfo() {
             const urlInput = document.getElementById('pwaCurrentShareUrl');
             const badge = document.getElementById('pwaHostTypeBadge');
-            const hint = document.getElementById('pwaLinkHintText');
             if (!urlInput) return;
 
             const currentHref = window.location.href;
-            const isWebHosted = currentHref.startsWith('http://') || currentHref.startsWith('https://');
-            const isSandbox = currentHref.startsWith('blob:') || currentHref.startsWith('about:') || currentHref.startsWith('data:');
+            const isWebHosted = (currentHref.startsWith('http://') || currentHref.startsWith('https://')) &&
+                                !currentHref.startsWith('blob:') && !currentHref.startsWith('about:');
 
-            if (isWebHosted && !isSandbox) {
-                urlInput.value = currentHref;
-                badge.textContent = "Pautan Web Aktif";
-                hint.innerHTML = "Salin pautan di atas dan buka di <strong>Chrome (Android/PC)</strong> atau <strong>Safari (iOS)</strong> untuk memasang ikon aplikasi terus ke skrin utama.";
-            } else {
-                urlInput.value = "Fail Tempatan / Pratonton (Gunakan butang muat turun di bawah)";
-                badge.textContent = "Mod Fail Offline";
-                hint.innerHTML = "Untuk pemasangan terus di telefon/komputer: klik <strong>Muat Turun (.html)</strong> untuk hantar ke WhatsApp/Telegram, atau <strong>Muat Turun Pakej PWA (.zip)</strong> untuk dimuat naik ke GitHub Pages / Netlify secara percuma.";
-            }
+            urlInput.value = isWebHosted ? currentHref : OFFICIAL_PWA_URL;
+            if (badge) badge.textContent = "Pautan Rasmi Aktif";
         }
 
         function copyCurrentPWALink() {
             const urlInput = document.getElementById('pwaCurrentShareUrl');
             if (!urlInput) return;
-            if (!urlInput.value.startsWith('http')) {
-                downloadOfflineHTMLCopy();
-                return;
-            }
             urlInput.select();
             urlInput.setSelectionRange(0, 99999);
             try {
                 document.execCommand('copy');
                 showToast("Pautan aplikasi berjaya disalin!");
             } catch (e) {
-                showToast("Sila salin pautan secara manual dari kotak di atas.", "info");
+                showToast("Sila salin pautan dari kotak di atas.", "info");
             }
         }
 
@@ -4258,5 +2747,5 @@ Cara Pemasangan Pantas:
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
-
-</body></html>
+</body>
+</html>
