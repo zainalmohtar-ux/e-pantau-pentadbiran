@@ -408,6 +408,74 @@
         }
         .surat-paper th { font-weight: bold !important; background-color: #f3f4f6 !important; }
 
+        /* Graf Bar Menegak 6 Kategori KPM */
+        .bar-chart-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .bar-chart-stage {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.65rem;
+            align-items: end;
+            height: 210px;
+            padding: 1.5rem 0.75rem 0.65rem 0.75rem;
+            background: linear-gradient(to bottom, #f8fafc 0%, #ffffff 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.85rem;
+            position: relative;
+        }
+        .bar-chart-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            gap: 0.35rem;
+        }
+        .bar-chart-track {
+            width: 100%;
+            max-width: 44px;
+            height: 135px;
+            background-color: #f1f5f9;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 2px;
+            position: relative;
+        }
+        .bar-chart-fill {
+            width: 100%;
+            border-radius: 0.4rem;
+            transition: height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-height: 6px;
+        }
+        .bar-chart-val {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .bar-chart-code {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #475569;
+            background-color: #f1f5f9;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.375rem;
+        }
+        .bar-chart-legend {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        @media (min-width: 640px) {
+            .bar-chart-legend {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         /* Peraturan Cetakan Rasmi A4 */
         @media print {
             body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
@@ -441,10 +509,26 @@
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-4 gap-3.5">
                 <!-- Identiti Sekolah & Lencana Dinamik -->
                 <div class="flex items-center gap-4">
-                    <div id="headerLogoBox" onclick="switchTab('tetapan')" class="rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition" style="width:2.75rem; height:2.75rem;" title="Klik untuk tukar logo & nama sekolah">
-                        <svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <div id="headerLogoBox" onclick="switchTab('tetapan')" class="rounded-2xl bg-slate-900 p-1 flex items-center justify-center shadow-lg shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition" style="width:2.85rem; height:2.85rem;" title="Klik untuk tukar logo & nama sekolah">
+                        <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="corpShieldBg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#0f172a"/>
+                                    <stop offset="55%" stop-color="#1e3a8a"/>
+                                    <stop offset="100%" stop-color="#2563eb"/>
+                                </linearGradient>
+                                <linearGradient id="corpGoldAccent" x1="10" y1="8" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fde68a"/>
+                                    <stop offset="50%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#b45309"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="2" y="2" width="36" height="36" rx="9" fill="url(#corpShieldBg)"/>
+                            <path d="M20 6L9 10.6V19.4C9 26.4 13.7 32.8 20 34.6C26.3 32.8 31 26.4 31 19.4V10.6L20 6Z" fill="#0b1530" fill-opacity="0.55" stroke="url(#corpGoldAccent)" stroke-width="1.6" stroke-linejoin="round"/>
+                            <rect x="14.2" y="20" width="2.4" height="5.5" rx="0.8" fill="#93c5fd"/>
+                            <rect x="18.8" y="16.8" width="2.4" height="8.7" rx="0.8" fill="#ffffff"/>
+                            <rect x="23.4" y="13.8" width="2.4" height="11.7" rx="0.8" fill="#fbbf24"/>
+                            <path d="M13.5 16.5L17.8 19.5L26.5 11.8" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div>
@@ -475,6 +559,20 @@
                         <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path stroke-linecap="round" d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg>
                         <span>Sandaran &amp; Offline</span>
                     </button>
+                </div>
+            </div>
+
+            <!-- Bar Permintaan Pemasangan Terus ke Peranti (Muncul Automatik Apabila Dibuka Melalui Link) -->
+            <div id="directInstallBar" class="hidden mb-2 px-3.5 py-2.5 rounded-xl bg-amber-400 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center gap-2 text-xs font-extrabold">
+                    <svg class="w-4 h-4 shrink-0 text-slate-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
+                    <span id="directInstallText">Pasang e-Pantau Pentadbiran terus ke skrin utama peranti anda untuk akses pantas &amp; offline.</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="directInstallActionBtn" onclick="triggerImmediateDeviceInstall()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition shadow-sm">
+                        Pasang Sekarang
+                    </button>
+                    <button type="button" onclick="dismissDirectInstallBar()" class="px-2 py-1 rounded-lg text-slate-800 hover:bg-amber-500/40 text-xs font-bold" title="Tutup">✕</button>
                 </div>
             </div>
 
@@ -531,64 +629,6 @@
                 </div>
             </div>
 
-            <!-- 5 Kad KPI Utama -->
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-                <div class="kpi-card">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-slate-500">Jumlah Guru</span>
-                        <div class="kpi-icon-box bg-blue-50 text-blue-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path stroke-linecap="round" d="M3.5 19c.6-2.8 2.8-4.3 5.5-4.3s4.9 1.5 5.5 4.3"/><circle cx="17" cy="9" r="2.3"/><path stroke-linecap="round" d="M16.5 14.5c1.9 0 3.5 1 4 3"/></svg>
-                        </div>
-                    </div>
-                    <p id="kpiTotalTeachers" class="text-2xl font-extrabold text-slate-900">23</p>
-                    <p class="text-xs text-slate-400 mt-1">Staf akademik aktif</p>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-slate-500">Purata Skor</span>
-                        <div class="kpi-icon-box bg-emerald-50 text-emerald-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                    </div>
-                    <p id="kpiAvgScore" class="text-2xl font-extrabold text-emerald-700">100%</p>
-                    <p class="text-xs text-slate-400 mt-1">Indeks pematuhan sekolah</p>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-slate-500">Kes Salah Laku</span>
-                        <div class="kpi-icon-box bg-amber-50 text-amber-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-                        </div>
-                    </div>
-                    <p id="kpiTotalOffenses" class="text-2xl font-extrabold text-amber-700">0</p>
-                    <p class="text-xs text-slate-400 mt-1">Jumlah rekod direkodkan</p>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-slate-500">Perlu Surat</span>
-                        <div class="kpi-icon-box bg-red-50 text-red-600">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                    </div>
-                    <p id="kpiWarningNeeded" class="text-2xl font-extrabold text-red-700">0</p>
-                    <p class="text-xs text-slate-400 mt-1">Tindakan amaran / tunjuk sebab</p>
-                </div>
-
-                <div class="kpi-card col-span-2 md:col-span-1">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-slate-500">Rekod Bersih</span>
-                        <div class="kpi-icon-box bg-indigo-50 text-indigo-700">
-                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5L4 6.5V12c0 4.95 3.41 9.58 8 10.75 4.59-1.17 8-5.8 8-10.75V6.5l-8-4z"/></svg>
-                        </div>
-                    </div>
-                    <p id="kpiCleanTeachers" class="text-2xl font-extrabold text-indigo-700">23</p>
-                    <p class="text-xs text-slate-400 mt-1">0 rekod kesalahan</p>
-                </div>
-            </div>
-
             <!-- Carta Analisis & Senarai Perlu Tindakan -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 pro-card p-5 space-y-4">
@@ -602,14 +642,6 @@
                 </div>
 
                 <div class="lg:col-span-5 space-y-6">
-                    <div class="pro-card p-5 space-y-3">
-                        <div class="border-b border-slate-200 pb-2.5">
-                            <h3 class="text-base font-bold text-slate-900">Pecahan Tahap Keseriusan</h3>
-                            <p class="text-xs text-slate-500">Perbandingan kes Berat, Sederhana dan Ringan.</p>
-                        </div>
-                        <div id="severityChartContainer" class="space-y-2.5"></div>
-                    </div>
-
                     <div class="pro-card p-5 space-y-3">
                         <div class="border-b border-slate-200 pb-2.5">
                             <h3 class="text-base font-bold text-slate-900">Guru Perlu Tindakan Surat</h3>
@@ -1156,27 +1188,7 @@
         const DEFAULT_TEACHERS = [
             { id: 'G01', nama: 'Pn. Hjh. Noraini binti Kassim', ic: '760514-01-5122', gred: 'DG48', jawatan: 'PK Pentadbiran / Bahasa Melayu' },
             { id: 'G02', nama: 'En. Roslan bin Abdul Rahman', ic: '780921-01-5431', gred: 'DG48', jawatan: 'PK Hal Ehwal Murid / Matematik' },
-            { id: 'G03', nama: 'En. Mohd Hafiz bin Othman', ic: '810311-01-5893', gred: 'DG44', jawatan: 'PK Kokurikulum / Pendidikan Jasmani' },
-            { id: 'G04', nama: 'Pn. Siti Fatimah binti Yusof', ic: '820719-01-5244', gred: 'DG44', jawatan: 'Ketua Panitia Bahasa Melayu' },
-            { id: 'G05', nama: 'Cik Nurul Aina binti Zulkifli', ic: '910214-01-6128', gred: 'DG41', jawatan: 'Ketua Panitia Bahasa Inggeris' },
-            { id: 'G06', nama: 'En. Azman bin Hashim', ic: '801105-01-5317', gred: 'DG44', jawatan: 'Ketua Panitia Matematik' },
-            { id: 'G07', nama: 'Pn. Rohana binti Ibrahim', ic: '790428-01-5672', gred: 'DG48', jawatan: 'Ketua Panitia Sains' },
-            { id: 'G08', nama: 'Ustaz Mohd Syafiq bin Ismail', ic: '870816-01-5911', gred: 'DG44', jawatan: 'Ketua Panitia Pendidikan Islam' },
-            { id: 'G09', nama: 'Ustazah Nurul Huda binti Ahmad', ic: '890125-01-6044', gred: 'DG41', jawatan: 'Guru Pendidikan Islam / j-QAF' },
-            { id: 'G10', nama: 'En. Khairul Anuar bin Salleh', ic: '840612-01-5789', gred: 'DG44', jawatan: 'Setiausaha Sukan / PJK' },
-            { id: 'G11', nama: 'Pn. Faridah binti Mohamad', ic: '830903-01-5190', gred: 'DG44', jawatan: 'Guru Bimbingan & Kaunseling' },
-            { id: 'G12', nama: 'Pn. Zalina binti Bakar', ic: '851219-01-5532', gred: 'DG44', jawatan: 'Guru Media & Perpustakaan' },
-            { id: 'G13', nama: 'En. Amirul Mukminin bin Razak', ic: '920507-01-6345', gred: 'DG41', jawatan: 'Penyelaras ICT / RBT' },
-            { id: 'G14', nama: 'Pn. Haslinda binti Jaafar', ic: '810824-01-5488', gred: 'DG44', jawatan: 'Guru Pemulihan Khas' },
-            { id: 'G15', nama: 'Cik Farah Wahida binti Mansor', ic: '930318-01-6412', gred: 'DG41', jawatan: 'Guru Prasekolah' },
-            { id: 'G16', nama: 'En. Zulkarnain bin Talib', ic: '860402-01-5821', gred: 'DG44', jawatan: 'Guru Sejarah / Moral' },
-            { id: 'G17', nama: 'Pn. Norazlin binti Daud', ic: '880711-01-5966', gred: 'DG41', jawatan: 'Guru Bahasa Inggeris' },
-            { id: 'G18', nama: 'En. Muhd Firdaus bin Karim', ic: '900929-01-6219', gred: 'DG41', jawatan: 'Guru Matematik / Sains' },
-            { id: 'G19', nama: 'Pn. Suzana binti Alias', ic: '820215-01-5374', gred: 'DG44', jawatan: 'Guru Bahasa Melayu' },
-            { id: 'G20', nama: 'Ustaz Ahmad Tarmizi bin Wahab', ic: '850630-01-5695', gred: 'DG44', jawatan: 'Guru Bahasa Arab' },
-            { id: 'G21', nama: 'Pn. Mazlina binti Omar', ic: '841017-01-5510', gred: 'DG44', jawatan: 'Guru Pendidikan Seni Visual' },
-            { id: 'G22', nama: 'En. Wan Mohd Hafizi bin Wan Ali', ic: '891108-01-6153', gred: 'DG41', jawatan: 'Guru Pendidikan Muzik / BM' },
-            { id: 'G23', nama: 'Pn. Norshahida binti Hamid', ic: '910822-01-6280', gred: 'DG41', jawatan: 'Guru Data / RBT' }
+            { id: 'G03', nama: 'En. Mohd Hafiz bin Othman', ic: '810311-01-5893', gred: 'DG44', jawatan: 'PK Kokurikulum / Pendidikan Jasmani' }
         ];
 
         const KPM_OFFENSE_CATEGORIES = [
@@ -1224,7 +1236,8 @@
                 const r = Math.round(size * 0.22);
                 const grad = ctx.createLinearGradient(0, 0, size, size);
                 grad.addColorStop(0, '#091124');
-                grad.addColorStop(1, '#1d4ed8');
+                grad.addColorStop(0.55, '#1e3a8a');
+                grad.addColorStop(1, '#2563eb');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.moveTo(r, 0);
@@ -1239,27 +1252,40 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Perisai putih di tengah
-                ctx.fillStyle = '#ffffff';
+                // Perisai korporat gelap dengan garis bingkai emas
+                ctx.fillStyle = 'rgba(9, 17, 36, 0.58)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = Math.max(3, Math.round(size * 0.032));
                 ctx.beginPath();
-                ctx.moveTo(size * 0.5, size * 0.18);
-                ctx.lineTo(size * 0.78, size * 0.30);
-                ctx.lineTo(size * 0.78, size * 0.52);
-                ctx.quadraticCurveTo(size * 0.78, size * 0.72, size * 0.5, size * 0.83);
-                ctx.quadraticCurveTo(size * 0.22, size * 0.72, size * 0.22, size * 0.52);
-                ctx.lineTo(size * 0.22, size * 0.30);
+                ctx.moveTo(size * 0.5, size * 0.16);
+                ctx.lineTo(size * 0.78, size * 0.28);
+                ctx.lineTo(size * 0.78, size * 0.50);
+                ctx.quadraticCurveTo(size * 0.78, size * 0.72, size * 0.5, size * 0.84);
+                ctx.quadraticCurveTo(size * 0.22, size * 0.72, size * 0.22, size * 0.50);
+                ctx.lineTo(size * 0.22, size * 0.28);
                 ctx.closePath();
                 ctx.fill();
+                ctx.stroke();
 
-                // Tanda semak biru
-                ctx.strokeStyle = '#1d4ed8';
-                ctx.lineWidth = Math.max(4, Math.round(size * 0.065));
+                // 3 palang graf bar pemantauan di dalam perisai
+                const barW = size * 0.068;
+                const baseY = size * 0.65;
+                ctx.fillStyle = '#93c5fd';
+                ctx.fillRect(size * 0.34, baseY - size * 0.14, barW, size * 0.14);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(size * 0.466, baseY - size * 0.22, barW, size * 0.22);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(size * 0.592, baseY - size * 0.30, barW, size * 0.30);
+
+                // Garis semak hijau zamrud
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = Math.max(3.5, Math.round(size * 0.048));
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 ctx.beginPath();
-                ctx.moveTo(size * 0.38, size * 0.51);
-                ctx.lineTo(size * 0.47, size * 0.60);
-                ctx.lineTo(size * 0.63, size * 0.42);
+                ctx.moveTo(size * 0.33, size * 0.43);
+                ctx.lineTo(size * 0.44, size * 0.51);
+                ctx.lineTo(size * 0.67, size * 0.31);
                 ctx.stroke();
 
                 return canvas.toDataURL('image/png');
@@ -1330,7 +1356,7 @@
                 }
 
                 // Daftar Service Worker luar talian dengan strategi Cache-First & Fallback
-                window._generatedSwCode = `const CACHE_NAME = 'epantau-pentadbiran-v2';
+                window._generatedSwCode = `const CACHE_NAME = 'epantau-pentadbiran-v3';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -1356,14 +1382,111 @@ self.addEventListener('fetch', event => {
     );
 });`;
 
+                // Bersihkan cache lama (v1/v2) secara automatik supaya paparan terkini terus aktif
+                if ('caches' in window) {
+                    caches.keys().then(keys => {
+                        keys.forEach(key => {
+                            if (key !== 'epantau-pentadbiran-v3') {
+                                caches.delete(key).catch(() => {});
+                            }
+                        });
+                    }).catch(() => {});
+                }
+
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                    navigator.serviceWorker.getRegistrations().then(regs => {
+                        regs.forEach(reg => reg.update().catch(() => {}));
+                    }).catch(() => {});
                     const swBlob = new Blob([window._generatedSwCode], { type: 'application/javascript' });
                     const swUrl = URL.createObjectURL(swBlob);
                     navigator.serviceWorker.register(swUrl).catch(() => {});
                 }
+
+                // Aktifkan permintaan pemasangan automatik sebaik sahaja pautan dibuka
+                initAutoDeviceInstallPrompt(isStandalone);
             } catch (err) {
                 console.warn('PWA init warning:', err);
             }
+        }
+
+        function initAutoDeviceInstallPrompt(isStandalone) {
+            if (isStandalone) return;
+
+            const bar = document.getElementById('directInstallBar');
+            const textEl = document.getElementById('directInstallText');
+            const actionBtn = document.getElementById('directInstallActionBtn');
+
+            const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+            // Tangkap peristiwa pemasangan asli Chrome/Edge (Android & Komputer)
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+
+                if (bar) bar.classList.remove('hidden');
+                if (textEl) {
+                    textEl.textContent = 'Aplikasi e-Pantau sedia dipasang terus ke peranti anda.';
+                }
+                if (actionBtn) {
+                    actionBtn.classList.remove('hidden');
+                    actionBtn.textContent = 'Pasang Ke Peranti';
+                }
+
+                // Cuba cetus dialog pemasangan sistem secara automatik
+                setTimeout(() => {
+                    if (deferredInstallPrompt) {
+                        deferredInstallPrompt.prompt();
+                        deferredInstallPrompt.userChoice.then((choice) => {
+                            if (choice && choice.outcome === 'accepted') {
+                                if (bar) bar.classList.add('hidden');
+                                showToast('Aplikasi e-Pantau sedang dipasang ke peranti anda.');
+                            }
+                            deferredInstallPrompt = null;
+                        }).catch(() => {});
+                    }
+                }, 600);
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (bar) bar.classList.add('hidden');
+                showToast('Aplikasi e-Pantau berjaya dipasang ke skrin utama!');
+            });
+
+            // Jika pengguna membuka dari pautan HTTP/HTTPS (contoh: GitHub Pages)
+            if (window.location.protocol.startsWith('http') && bar) {
+                if (isIOS) {
+                    bar.classList.remove('hidden');
+                    if (textEl) {
+                        textEl.innerHTML = 'Untuk pasang di iPhone/iPad: tekan ikon <strong>Kongsi (Share)</strong> di bawah Safari &rarr; pilih <strong>Add to Home Screen</strong>.';
+                    }
+                    if (actionBtn) actionBtn.classList.add('hidden');
+                } else {
+                    // Tunjukkan bar tindakan pantas sementara menunggu / jika pelayar menyekat auto-popup tanpa klik
+                    bar.classList.remove('hidden');
+                }
+            }
+        }
+
+        function triggerImmediateDeviceInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then((choice) => {
+                    if (choice && choice.outcome === 'accepted') {
+                        const bar = document.getElementById('directInstallBar');
+                        if (bar) bar.classList.add('hidden');
+                        showToast('Aplikasi e-Pantau sedang dipasang ke peranti anda.');
+                    }
+                    deferredInstallPrompt = null;
+                }).catch(() => {});
+            } else {
+                showToast('Sila tekan Menu pelayar (⋮) di atas kanan dan pilih "Install app / Pasang aplikasi".', 'info');
+            }
+        }
+
+        function dismissDirectInstallBar() {
+            const bar = document.getElementById('directInstallBar');
+            if (bar) bar.classList.add('hidden');
         }
 
         // =========================================================
@@ -1538,11 +1661,29 @@ self.addEventListener('fetch', event => {
             const logoBox = document.getElementById('headerLogoBox');
             if (logoBox) {
                 if (s.logoDataUrl) {
+                    logoBox.className = "rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition";
                     logoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="Logo Sekolah" style="width:100%;height:100%;object-fit:contain;">`;
                 } else {
-                    logoBox.innerHTML = `<svg class="w-6 h-6 text-blue-900" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2.5L4 6.5V12C4 16.95 7.41 21.58 12 22.75C16.59 21.58 20 16.95 20 12V6.5L12 2.5Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M9 12.2L11 14.2L15.2 10" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    logoBox.className = "rounded-2xl bg-slate-900 p-1 flex items-center justify-center shadow-lg shrink-0 cursor-pointer border-2 border-amber-400/90 overflow-hidden transition";
+                    logoBox.innerHTML = `<svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="corpShieldBg2" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#0f172a"/>
+                                <stop offset="55%" stop-color="#1e3a8a"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                            <linearGradient id="corpGoldAccent2" x1="10" y1="8" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fde68a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#b45309"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="36" height="36" rx="9" fill="url(#corpShieldBg2)"/>
+                        <path d="M20 6L9 10.6V19.4C9 26.4 13.7 32.8 20 34.6C26.3 32.8 31 26.4 31 19.4V10.6L20 6Z" fill="#0b1530" fill-opacity="0.55" stroke="url(#corpGoldAccent2)" stroke-width="1.6" stroke-linejoin="round"/>
+                        <rect x="14.2" y="20" width="2.4" height="5.5" rx="0.8" fill="#93c5fd"/>
+                        <rect x="18.8" y="16.8" width="2.4" height="8.7" rx="0.8" fill="#ffffff"/>
+                        <rect x="23.4" y="13.8" width="2.4" height="11.7" rx="0.8" fill="#fbbf24"/>
+                        <path d="M13.5 16.5L17.8 19.5L26.5 11.8" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>`;
                 }
             }
@@ -1636,80 +1777,59 @@ self.addEventListener('fetch', event => {
         // =========================================================
         function renderDashboard() {
             renderSchoolBranding();
-            const totalTeachers = appState.teachers.length;
-            const totalOffenses = appState.logs.length;
-
-            let sumScore = 0;
-            let cleanCount = 0;
             let warningTeachers = [];
 
             appState.teachers.forEach(t => {
                 const stats = calculateTeacherStats(t.id);
-                sumScore += stats.score;
-                if (stats.count === 0) cleanCount++;
                 if (stats.needsWarning) {
                     warningTeachers.push({ teacher: t, stats });
                 }
             });
 
-            const avgScore = totalTeachers > 0 ? Math.round(sumScore / totalTeachers) : 100;
-
-            document.getElementById('kpiTotalTeachers').textContent = totalTeachers;
-            document.getElementById('kpiAvgScore').textContent = `${avgScore}%`;
-            document.getElementById('kpiTotalOffenses').textContent = totalOffenses;
-            document.getElementById('kpiWarningNeeded').textContent = warningTeachers.length;
-            document.getElementById('kpiCleanTeachers').textContent = cleanCount;
-
-            // Carta 6 Kategori Salah Laku KPM
+            // Carta 6 Kategori Salah Laku KPM (Graf Bar Menegak)
             const catContainer = document.getElementById('categoryChartContainer');
-            const catCounts = KPM_OFFENSE_CATEGORIES.map(cat => ({
-                name: cat,
-                count: appState.logs.filter(l => l.category === cat).length
-            }));
+            const barColors = ['#2563eb', '#dc2626', '#d97706', '#7c3aed', '#059669', '#0891b2'];
+            const catCounts = KPM_OFFENSE_CATEGORIES.map((cat, idx) => {
+                const count = appState.logs.filter(l => l.category === cat).length;
+                return { name: cat, code: `K${idx + 1}`, count, color: barColors[idx % barColors.length] };
+            });
             const maxCat = Math.max(1, ...catCounts.map(c => c.count));
 
-            catContainer.innerHTML = catCounts.map((item, idx) => {
-                const pct = Math.round((item.count / maxCat) * 100);
-                const barColor = item.count === 0 ? '#cbd5e1' : (idx % 2 === 0 ? '#1d4ed8' : '#dc2626');
+            const barsHtml = catCounts.map(item => {
+                const pct = item.count === 0 ? 4 : Math.max(10, Math.round((item.count / maxCat) * 100));
+                const fillColor = item.count === 0 ? '#cbd5e1' : item.color;
                 return `
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-slate-700">${idx + 1}. ${escapeHTML(item.name)}</span>
-                            <span class="font-extrabold text-slate-900">${item.count} Kes</span>
+                    <div class="bar-chart-col" title="${escapeHTML(item.name)}: ${item.count} Kes">
+                        <span class="bar-chart-val">${item.count}</span>
+                        <div class="bar-chart-track">
+                            <div class="bar-chart-fill" style="height:${pct}%; background:${fillColor};"></div>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full overflow-hidden" style="height:8px;">
-                            <div style="width:${pct}%; height:100%; background:${barColor}; border-radius:9999px; transition:width 0.3s ease;"></div>
-                        </div>
+                        <span class="bar-chart-code">${item.code}</span>
                     </div>
                 `;
             }).join('');
 
-            // Pecahan Tahap Keseriusan
-            const beratCount = appState.logs.filter(l => l.severity === 'Berat').length;
-            const sederhanaCount = appState.logs.filter(l => l.severity === 'Sederhana').length;
-            const ringanCount = appState.logs.filter(l => l.severity === 'Ringan').length;
-            const maxSev = Math.max(1, beratCount, sederhanaCount, ringanCount);
-
-            const sevData = [
-                { label: 'Tahap Berat (-35 Mata)', count: beratCount, color: '#dc2626', bg: 'bg-red-50', text: 'text-red-700' },
-                { label: 'Tahap Sederhana (-20 Mata)', count: sederhanaCount, color: '#d97706', bg: 'bg-amber-50', text: 'text-amber-700' },
-                { label: 'Tahap Ringan (-10 Mata)', count: ringanCount, color: '#2563eb', bg: 'bg-blue-50', text: 'text-blue-700' }
-            ];
-
-            document.getElementById('severityChartContainer').innerHTML = sevData.map(s => {
-                const pct = Math.round((s.count / maxSev) * 100);
-                return `
-                    <div class="p-2.5 rounded-xl ${s.bg} border border-slate-200 space-y-1.5">
-                        <div class="flex items-center justify-between text-xs font-bold ${s.text}">
-                            <span>${s.label}</span>
-                            <span>${s.count} Kes</span>
-                        </div>
-                        <div class="w-full bg-white rounded-full overflow-hidden" style="height:6px;">
-                            <div style="width:${pct}%; height:100%; background:${s.color}; border-radius:9999px;"></div>
-                        </div>
+            const legendHtml = catCounts.map(item => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span style="width:10px; height:10px; border-radius:3px; background:${item.color}; flex-shrink:0;"></span>
+                        <span class="font-extrabold text-slate-800 shrink-0">${item.code}:</span>
+                        <span class="text-slate-600 truncate" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</span>
                     </div>
-                `;
-            }).join('');
+                    <span class="font-bold text-slate-900 shrink-0">${item.count}</span>
+                </div>
+            `).join('');
+
+            catContainer.innerHTML = `
+                <div class="bar-chart-wrapper">
+                    <div class="bar-chart-stage">
+                        ${barsHtml}
+                    </div>
+                    <div class="bar-chart-legend">
+                        ${legendHtml}
+                    </div>
+                </div>
+            `;
 
             // Senarai Guru Perlu Tindakan Surat
             const riskList = document.getElementById('highRiskList');
