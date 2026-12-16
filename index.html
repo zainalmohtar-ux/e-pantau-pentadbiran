@@ -541,7 +541,7 @@
                         </div>
                         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight mt-0.5">e-Pantau Pentadbiran</h1>
                         <div class="flex flex-wrap items-center gap-2 mt-1">
-                            <p id="headerSchoolDisplay" class="text-xs sm:text-sm font-semibold text-amber-300">SEKOLAH KEBANGSAAN SERI CHANTEK (JBA0045)</p>
+                            <p id="headerSchoolDisplay" class="text-xs sm:text-sm font-semibold text-amber-300">SEKOLAH KEBANGSAAN SERI LALANG (JBA0010)</p>
                             <button type="button" onclick="switchTab('tetapan')" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 font-bold hover:bg-amber-300 transition shadow-sm">
                                 Edit Sekolah &amp; Logo
                             </button>
@@ -1130,14 +1130,14 @@
         const OFFICIAL_PWA_URL = 'https://zainalmohtar-ux.github.io/e-pantau-pentadbiran/';
 
         const DEFAULT_SCHOOL_SETTINGS = {
-            schoolName: "SEKOLAH KEBANGSAAN SERI CHANTEK",
-            schoolCode: "JBA0045",
-            ppdName: "PEJABAT PENDIDIKAN DAERAH / JABATAN PENDIDIKAN NEGERI",
-            schoolAddress: "83500 Parit Sulong, Johor Darul Ta'zim",
-            schoolContact: "Tel: 07-4186210 • Emel: jba0045@moe.edu.my",
-            principalName: "EN. AHMAD ZAKI BIN HJ. SULAIMAN",
+            schoolName: "SEKOLAH KEBANGSAAN SERI LALANG",
+            schoolCode: "JBA0010",
+            ppdName: "PEJABAT PENDIDIKAN DAERAH KLUANG / JPN JOHOR",
+            schoolAddress: "86000 Kluang, Johor Darul Ta'zim",
+            schoolContact: "Tel: 07-7596210 • Emel: jba0010@moe.edu.my",
+            principalName: "ZAINAL BIN MOHTAR",
             principalTitle: "Guru Besar",
-            refPrefix: "JBA0045/500-4/2",
+            refPrefix: "JBA0010/500-4/2",
             slogan: "“BERKHIDMAT UNTUK NEGARA”",
             logoDataUrl: ""
         };
@@ -1186,9 +1186,29 @@
         ];
 
         const DEFAULT_TEACHERS = [
-            { id: 'G01', nama: 'Pn. Hjh. Noraini binti Kassim', ic: '760514-01-5122', gred: 'DG48', jawatan: 'PK Pentadbiran / Bahasa Melayu' },
-            { id: 'G02', nama: 'En. Roslan bin Abdul Rahman', ic: '780921-01-5431', gred: 'DG48', jawatan: 'PK Hal Ehwal Murid / Matematik' },
-            { id: 'G03', nama: 'En. Mohd Hafiz bin Othman', ic: '810311-01-5893', gred: 'DG44', jawatan: 'PK Kokurikulum / Pendidikan Jasmani' }
+            { id: 'G01', nama: 'ZAINAL BIN MOHTAR', ic: '-', gred: 'DG48', jawatan: 'GURU BESAR' },
+            { id: 'G02', nama: 'NOORHAYATI BINTI ZAKARIA', ic: '-', gred: 'DG48', jawatan: 'GPK PENTADBIRAN' },
+            { id: 'G03', nama: 'NORLIZA BINTI MOHAMED', ic: '-', gred: 'DG44', jawatan: 'GPK HAL EHWAL MURID' },
+            { id: 'G04', nama: 'SHAHARUDIN BIN SAHARI', ic: '-', gred: 'DG44', jawatan: 'GPK KOKURIKULUM' },
+            { id: 'G05', nama: 'FATIMAH BINTI SEMAN', ic: '-', gred: 'DG44', jawatan: 'GURU PENDIDIKAN ISLAM' },
+            { id: 'G06', nama: 'HAZLINA BINTI HASHIM', ic: '-', gred: 'DG44', jawatan: 'GURU PENDIDIKAN ISLAM' },
+            { id: 'G07', nama: 'MAIZATUL NADIA BINTI MOHAMMAD', ic: '-', gred: 'DG41', jawatan: 'GURU BAHASA INGGERIS' },
+            { id: 'G08', nama: 'MOHAMAD HAIZAM BIN SANUSI', ic: '-', gred: 'DG44', jawatan: 'GURU AKADEMIK BIASA' },
+            { id: 'G09', nama: 'MOHD ARIFF BIN MAT ZAKI', ic: '-', gred: 'DG44', jawatan: 'GURU DATA & ICT' },
+            { id: 'G10', nama: 'MOHD FAIZUL BIN MOHAMED YUNUS', ic: '-', gred: 'DG44', jawatan: 'GURU BAHASA MELAYU' },
+            { id: 'G11', nama: 'MOHD FADZLI BIN ABDUL RAZAK', ic: '-', gred: 'DG44', jawatan: 'GURU BIMBINGAN & KAUNSELING' },
+            { id: 'G12', nama: 'MUHAMMAD NAIM BIN ZULKIFLI', ic: '-', gred: 'DG41', jawatan: 'GURU PENDIDIKAN JASMANI' },
+            { id: 'G13', nama: 'NOR AZILA BINTI ABDULLAH', ic: '-', gred: 'DG44', jawatan: 'GURU MATEMATIK' },
+            { id: 'G14', nama: 'NORFADZILAH BINTI MOHD NOR', ic: '-', gred: 'DG44', jawatan: 'GURU SAINS' },
+            { id: 'G15', nama: 'NORHAFIZAH BINTI ISMAIL', ic: '-', gred: 'DG44', jawatan: 'GURU PEMULIHAN KHAS' },
+            { id: 'G16', nama: 'NURUL AIN BINTI IBRAHIM', ic: '-', gred: 'DG41', jawatan: 'GURU PRASEKOLAH' },
+            { id: 'G17', nama: 'NURULHUDA BINTI OTHMAN', ic: '-', gred: 'DG44', jawatan: 'GURU BAHASA ARAB' },
+            { id: 'G18', nama: 'ROHANA BINTI KAMARUDIN', ic: '-', gred: 'DG44', jawatan: 'GURU PERPUSTAKAAN & MEDIA' },
+            { id: 'G19', nama: 'ROSLINA BINTI AHMAD', ic: '-', gred: 'DG44', jawatan: 'GURU AKADEMIK BIASA' },
+            { id: 'G20', nama: 'SITI AISHAH BINTI YUSOF', ic: '-', gred: 'DG41', jawatan: 'GURU BAHASA INGGERIS' },
+            { id: 'G21', nama: 'SITI MARIAM BINTI HASSAN', ic: '-', gred: 'DG44', jawatan: 'GURU PENDIDIKAN ISLAM' },
+            { id: 'G22', nama: 'SYAHIRAH BINTI RAMLI', ic: '-', gred: 'DG41', jawatan: 'GURU MATEMATIK' },
+            { id: 'G23', nama: 'ZULKIFLI BIN HARUN', ic: '-', gred: 'DG48', jawatan: 'GURU AKADEMIK BIASA' }
         ];
 
         const KPM_OFFENSE_CATEGORIES = [
